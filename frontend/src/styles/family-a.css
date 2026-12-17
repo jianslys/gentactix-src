@@ -1,0 +1,445 @@
+/* ==========================================================================
+   A 族：波次协同大表（A1）
+   1. GSAP 底边卷帘拉手体验 1:1 对齐 F1（0 / 0.5 / 1 三档吸附、单击 0/1 切换、避让右驻 O1）；
+   2. 复古账本顶部物理页签（突出纸签 + 双栏墨线）；
+   3. 严格无 HTML <select>；拖拽优先 + 悬停极简 ↑/↓ 调序；低配友好零 backdrop-filter: blur。
+   ========================================================================== */
+.a1-shutter-clip-frame {
+  position: fixed;
+  left: 224px;
+  right: 20px;
+  bottom: 0;
+  z-index: 19;
+  overflow: hidden;
+  pointer-events: none;
+  transition: right 0.18s ease;
+}
+
+.a1-shutter-clip-frame.avoid-o1 {
+  right: var(--o1-rail-width, 336px);
+}
+
+.a1-wave-book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  will-change: transform;
+}
+
+.a1-wave-book.dragging .a1-book-sheet {
+  box-shadow:
+    0 -14px 32px rgba(var(--ao-deep-rgb), 0.72),
+    inset 0 2px 6px rgba(var(--ao-deep-rgb), 0.24);
+}
+
+/* 底边 GSAP 抽拉拉手（对齐 F1 ns-resize 手感） */
+.a1-bottom-handle {
+  flex: 0 0 34px;
+  height: 34px;
+  align-self: center;
+  min-width: 404px;
+  max-width: 100%;
+  padding: 6px 22px 4px 22px;
+  border: none;
+  border-radius: 4px 4px 0 0;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10.5px;
+  background-color: #2f353a;
+  background-image: var(--img-a1-handle);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: #f0e8d6;
+  text-shadow: 0 1px 2px rgba(10, 14, 18, 0.9);
+  box-shadow: 0 -3px 10px rgba(var(--ao-deep-rgb), 0.56);
+}
+
+.a1-bottom-handle:hover {
+  filter: brightness(1.08);
+}
+
+.a1-handle-hint {
+  font-size: 9.5px;
+  color: #dfd2b5;
+}
+
+.a1-book-sheet {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 12px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: 1.5px solid #443728;
+  border-bottom: none;
+  background-color: #d6ceb9;
+  background-image: var(--img-a1-paper);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 -3px 0 rgba(16, 12, 8, 0.42),
+    0 -7px 14px rgba(14, 10, 8, 0.42);
+}
+
+/* 复古账本顶部物理页签栏 */
+.a1-page-nav {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 2px double #463a2b;
+  padding: 2px 2px 0 2px;
+}
+
+.a1-ledger-tab {
+  position: relative;
+  margin-bottom: -1.5px;
+  padding: 5px 10px 4px 10px;
+  border: 1.5px solid #594b39;
+  border-bottom: 1px solid #463a2b;
+  border-radius: 0;
+  background: #d8ceb7;
+  color: #342b20;
+  font-family: 'SimSun', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.a1-ledger-tab:hover {
+  background: #e4dbc7;
+}
+
+.a1-ledger-tab.active {
+  z-index: 2;
+  padding-top: 6px;
+  background: #f0e8d3;
+  color: #8c2620;
+  border-color: #463a2b;
+  border-top: 2.5px solid #8c2620;
+  border-bottom-color: #f0e8d3;
+}
+
+.a1-ledger-tab.locked {
+  background: #cdc5b3;
+  color: #554c3f;
+}
+
+.a1-ledger-tab.locked.active {
+  background: #efeae0;
+  color: #7c2d26;
+  border-bottom-color: #efeae0;
+}
+
+.a1-ledger-tab.drop-hot {
+  border-color: #8c2620;
+  background: #fae8e0;
+  color: #8c2620;
+}
+
+.a1-add-wave-btn,
+.a1-focus-all-btn {
+  margin-bottom: 3px;
+  padding: 3px 8px;
+  background: #efe8d6;
+  border: 1px solid #5b4d3b;
+  border-radius: 2px;
+  color: #2c241b;
+  font-family: 'SimSun', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.a1-add-wave-btn {
+  border-style: solid;
+}
+
+.a1-focus-all-btn {
+  margin-left: auto;
+}
+
+.a1-focus-all-btn.active {
+  border-color: #8c2620;
+  color: #8c2620;
+  background: #f9ebe5;
+}
+
+.a1-sign-page-body,
+.a1-single-wave-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 可横向/纵向滚动的复古账本大表格 */
+.a1-scroll-matrix {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1.5px solid #574a38;
+  background: transparent;
+}
+
+.a1-matrix-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-family: 'SimSun', monospace;
+  font-size: 10px;
+  color: #221d16;
+}
+
+.a1-matrix-table th,
+.a1-matrix-table td {
+  border: 1px solid rgba(77, 67, 53, 0.44);
+  padding: 5px 6px;
+  vertical-align: top;
+}
+
+.a1-sticky-unit-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 112px;
+  min-width: 112px;
+  background: #e2dac8;
+  text-align: left;
+  font-weight: 800;
+}
+
+.a1-wave-col-hdr {
+  min-width: 184px;
+  background: #e8e1d0;
+}
+
+.a1-wave-col-hdr.focused {
+  background: #f4e5d8;
+  border-bottom: 2px solid #8c2620;
+}
+
+.a1-col-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.a1-col-focus-btn {
+  background: transparent;
+  border: none;
+  font-weight: 800;
+  font-size: 10px;
+  color: #241f18;
+  cursor: pointer;
+  padding: 0;
+}
+
+.a1-col-locked-badge {
+  border: 1px solid #8c2620;
+  color: #8c2620;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 4px;
+}
+
+.a1-col-time-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.a1-time-input {
+  width: 66px;
+  border: none;
+  border-bottom: 1px solid #4d4335;
+  background: transparent;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  color: #1f1a14;
+  padding: 1px 2px;
+}
+
+.a1-time-input.wide {
+  width: 104px;
+}
+
+.a1-matrix-cell.locked {
+  background: rgba(77, 67, 53, 0.08);
+}
+
+.a1-matrix-cell.drop-hot {
+  background: rgba(184, 41, 36, 0.11);
+  outline: 1.5px dashed #8c2620;
+  outline-offset: -2px;
+}
+
+.a1-cell-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 28px;
+}
+
+.a1-cell-row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 28px;
+  align-items: center;
+}
+
+.a1-cell-empty {
+  font-size: 9px;
+  color: #7a7060;
+}
+
+/* 波次大表内狭长指令纸条（拖拽优先 + 悬停极简 ↑/↓） */
+.a1-slip-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background-color: #f9f4e7;
+  background-image: var(--img-a1-slip);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(77, 67, 53, 0.58);
+  border-radius: 2px;
+  font-size: 9.5px;
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 1px 3px rgba(var(--ao-deep-rgb), 0.24);
+}
+
+.a1-slip-card.dragging {
+  opacity: 0.52;
+  cursor: grabbing;
+}
+
+.a1-slip-card.locked {
+  cursor: default;
+  background-color: #ece6d8;
+  border-color: #8c2620;
+}
+
+.a1-card-swatch {
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  flex-shrink: 0;
+}
+
+.a1-lock-stamp {
+  margin-left: auto;
+  font-size: 8px;
+  font-weight: 800;
+  color: #8c2620;
+  border: 1px solid #8c2620;
+  padding: 0 3px;
+}
+
+.a1-card-ops {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.a1-slip-card:hover .a1-card-ops,
+.a1-slip-card:focus-within .a1-card-ops {
+  opacity: 1;
+}
+
+.a1-mini-op {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: #4b3f30;
+  font-size: 9px;
+  line-height: 1;
+  padding: 1px 3px;
+  cursor: pointer;
+}
+
+.a1-mini-op:hover {
+  border-color: rgba(140, 38, 32, 0.55);
+  color: #8c2620;
+  background: rgba(255, 248, 236, 0.85);
+}
+
+.a1-mini-op.edge {
+  opacity: 0.35;
+}
+
+.a1-single-wave-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+}
+
+.a1-single-time-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+}
+
+.a1-sign-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 2px solid #221d16;
+}
+
+.a1-sign-desc {
+  font-size: 9.5px;
+  color: #4b4133;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.a1-sign-btn {
+  padding: 5px 12px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #8c2620;
+  border-color: #8c2620;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.a1-sign-btn.all-locked {
+  color: #5c5448;
+  border-color: #8a8275;
+  cursor: default;
+}

@@ -1,0 +1,40 @@
+@import './styles/tokens.css';
+@import './styles/base-shell.css';
+@import './styles/base-controls.css';
+@import './styles/tactical-map-chrome.css';
+@import './styles/legend-panel.css';
+@import './styles/unit-inspector.css';
+@import './styles/family-r-cards.css';
+@import './styles/cadence-debug.css';
+@import './styles/family-o-board.css';
+@import './styles/family-o-pages.css';
+@import './styles/family-o-desk.css';
+@import './styles/family-o-wallet.css';
+@import './styles/family-pq.css';
+@import './styles/family-m.css';
+@import './styles/family-a.css';
+@import './styles/family-f-shutter.css';
+@import './styles/family-f-rack.css';
+@import './styles/family-f-zones.css';
+@import './styles/family-f-z3.css';
+@import './styles/fonts.css';
+@import './styles/raw-ink-edges.css';
+@import './styles/command-directives.css';
+@import './styles/wave-timeline.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--gtx-font-ui, 'Huiwen-mincho', 'Noto Serif SC', 'STSong', serif);
+  background: var(--gtx-bg-app, #0d1419);
+  color: var(--gtx-text-primary, #e2ddd1);
+  font-size: 13px;
+}

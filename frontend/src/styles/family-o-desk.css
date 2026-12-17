@@ -1,0 +1,399 @@
+/* 独立桌面滞留文书层 (O1.DESK_LAYER · 高于手写板与地图，允许同时滞留多张) */
+.desk-slip-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.desk-floating-slip {
+  position: fixed;
+  width: 348px;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.56);
+}
+
+.desk-floating-slip.dragging {
+  cursor: grabbing;
+  box-shadow: 0 18px 32px rgba(0, 0, 0, 0.68);
+}
+
+.desk-floating-slip.returning-to-board,
+.desk-floating-slip.returning-to-anchor {
+  transition: transform 0.13s ease, opacity 0.13s ease;
+  pointer-events: none;
+}
+
+.desk-floating-slip.returning-to-board {
+  transform: translate(260px, -24px) scale(0.32);
+  opacity: 0.15;
+}
+
+.desk-floating-slip.returning-to-anchor {
+  transform: translate(420px, 0) scale(0.22);
+  opacity: 0.1;
+}
+
+/* 摊开态文书右上角：纯粹实体金属回形针（零白框、唯一点击收回入口） */
+.desk-clip-btn {
+  position: absolute;
+  top: -18px;
+  right: 18px;
+  left: auto;
+  z-index: 5;
+  width: 26px;
+  height: 42px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.14s cubic-bezier(0.25, 0.9, 0.35, 1), filter 0.14s ease;
+}
+
+.desk-clip-btn:hover {
+  transform: translateY(-3px) rotate(4deg);
+  filter: brightness(1.08);
+}
+
+.desk-bound-pill {
+  margin-left: 4px;
+  font-size: 8.5px;
+  color: #5c1f1a;
+  font-weight: 700;
+}
+
+.desk-slip-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(52, 44, 34, 0.65);
+  color: #1f1a14;
+  font-family: 'SimSun', 'NSimSun', 'Courier New', serif;
+  font-size: 10px;
+  padding: 1px 3px;
+  outline: none;
+}
+
+.desk-slip-input:focus {
+  border-bottom-color: #8c3b32;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.desk-slip-textarea {
+  width: 100%;
+  resize: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 17px,
+    rgba(68, 58, 44, 0.32) 17px,
+    rgba(68, 58, 44, 0.32) 18px
+  );
+  border: none;
+  color: #1f1a14;
+  font-family: 'SimSun', 'NSimSun', 'Courier New', serif;
+  font-size: 10px;
+  line-height: 18px;
+  padding: 0 2px;
+  outline: none;
+}
+
+/* 第 1 页锁死布局：自由堆叠区占满中上，底角 TEAR_PAD & SHRED 绝对定位永不溢出 */
+.p1-locked-layout {
+  position: relative;
+  height: 100%;
+  padding-bottom: 44px;
+}
+
+.p1-fixed-dock {
+  position: absolute;
+  left: 0;
+  right: 52px;
+  bottom: 2px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(68, 58, 44, 0.34);
+  pointer-events: auto;
+}
+
+.stagger-right-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* 收纳态小纸条微缩外部印泥色点（红圆 / 暗紫方 / 冷黑） */
+.mini-ink-dot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  display: inline-block;
+}
+
+.mini-ink-dot.shape-circle {
+  border-radius: 50%;
+}
+
+.mini-ink-dot.shape-square {
+  border-radius: 1px;
+}
+
+.mini-ink-dot.shape-rect {
+  width: 11px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+.mini-ink-dot.missing {
+  border-style: solid;
+  opacity: 0.42;
+}
+
+.stagger-badge.measure {
+  color: #1b1d20;
+  background: rgba(27, 29, 32, 0.1);
+}
+
+/* 非第 1 页待签提示纸角（无 O1.TAB 族时位于顶右白框占位） */
+.p1-corner-pending-hint {
+  position: absolute;
+  right: 10px;
+  top: 4px;
+  z-index: 14;
+  padding: 2px 6px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #8c3b32;
+  border-color: #8c3b32;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.p1-corner-pending-hint:hover {
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   第三批规范：外部核准空框 / 多部门红紫黑印章 + Q 族双样式盘查对质与单向措施回执
+   ========================================================================== */
+.desk-stamps-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: stretch;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.desk-self-sign-box {
+  flex: 1;
+  min-width: 120px;
+  border: 1px solid rgba(30, 42, 68, 0.48);
+  color: #1b2a4a;
+  padding: 5px 8px;
+  font-size: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.desk-self-sign-box.signed-ink {
+  border-style: solid;
+  border-width: 1.5px;
+  font-weight: 800;
+  background: rgba(27, 42, 74, 0.08);
+}
+
+.ext-stamp-box {
+  flex: 1;
+  min-width: 128px;
+  padding: 5px 8px;
+  font-size: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-width: 1.5px;
+}
+
+.ext-stamp-box.missing {
+  border-style: solid;
+  border-color: rgba(110, 88, 66, 0.48);
+  background: transparent;
+}
+
+.ext-stamp-box.applied {
+  border-style: solid;
+  border-width: 2px;
+  transform: rotate(-1.5deg);
+}
+
+.ext-stamp-box.shape-circle {
+  border-radius: 10px;
+}
+
+.desk-clip-pin-img {
+  position: relative;
+  width: 22px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(1px 2px 3px rgba(var(--ao-deep-rgb), 0.62));
+}
+
+.desk-clip-btn .ui-id-tag {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+}
+
+.tear-pad-drag-ghost,
+.o1a-misc-drag-ghost {
+  position: fixed;
+  z-index: 125;
+  pointer-events: none;
+  padding: 4px 10px;
+  background: rgba(235, 227, 206, 0.94);
+  border: 1px solid rgba(74, 58, 40, 0.78);
+  color: #261e16;
+  font-family: 'SimSun', 'NSimSun', serif;
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(10, 12, 16, 0.45);
+}
+
+.shred-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  pointer-events: auto;
+  background: rgba(12, 14, 18, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shred-confirm-popover {
+  width: 296px;
+  padding: 14px 16px;
+  background-color: #e6dcc6;
+  background-image: var(--ao-paper-lamp), var(--img-paper-cotton);
+  background-size: 100% 100%, 100% 100%;
+  border: 1.5px solid #6c241d;
+  color: #241c15;
+  font-family: 'SimSun', 'NSimSun', serif;
+  box-shadow: 0 14px 28px rgba(10, 12, 16, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shred-confirm-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #7c2018;
+  border-bottom: 1px solid rgba(124, 32, 24, 0.45);
+  padding-bottom: 4px;
+}
+
+.shred-confirm-desc {
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.shred-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   5. PAPER 族：8 张整纸 + 2 张原生 16:9 横向撕孔/红带专签（告别竖纸压扁）
+   ========================================================================== */
+.desk-floating-slip {
+  box-shadow: none;
+  filter: drop-shadow(0 12px 22px rgba(var(--ao-deep-rgb), 0.64))
+    drop-shadow(0 2px 4px rgba(var(--ao-contact-rgb), 0.56));
+}
+
+.desk-floating-slip.dragging {
+  box-shadow: none;
+  filter: drop-shadow(0 20px 32px rgba(var(--ao-deep-rgb), 0.74));
+}
+
+.desk-slip-paper {
+  position: relative;
+  background-color: transparent;
+  background-image:
+    var(--ao-paper-lamp),
+    var(--img-paper-cotton);
+  background-size: 100% 100%, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  padding: 22px 24px 24px 24px;
+}
+
+.desk-floating-slip.paper-style-order .desk-slip-paper {
+  background-image: var(--ao-paper-lamp), var(--img-paper-cotton);
+}
+
+.desk-floating-slip.paper-style-memo .desk-slip-paper,
+.desk-floating-slip[data-slip-id='O1.SLIP.PASS'] .desk-slip-paper,
+.desk-floating-slip[data-slip-id='O1.SLIP.REQ'] .desk-slip-paper {
+  background-image: var(--ao-paper-lamp), var(--img-paper-pulp);
+}
+
+.desk-floating-slip[data-slip-id='O1.SLIP.SUPPLY'] .desk-slip-paper,
+.desk-floating-slip[data-slip-id='O1.SLIP.RECEIPT'] .desk-slip-paper {
+  background-image: var(--ao-paper-lamp), var(--img-paper-kraft);
+}
+
+.desk-floating-slip.paper-style-telegraph .desk-slip-paper {
+  background-image: var(--ao-paper-lamp), var(--img-paper-telegraph);
+}
+
+.desk-floating-slip.paper-style-mail .desk-slip-paper {
+  background-image: var(--ao-paper-lamp), var(--img-paper-mail);
+}
+
+.desk-floating-slip.paper-style-measure .desk-slip-paper,
+.desk-floating-slip.one-way-measure-card .desk-slip-paper {
+  background-image: var(--ao-paper-lamp), var(--img-paper-alert-p);
+  padding-left: 34px;
+}
+
+/* 印章与签字区：叠入真实纯白去框干印泥斑驳颗粒 decal_ink_grunge.png */
+.ext-stamp-box.applied,
+.desk-self-sign-box.signed-ink,
+.a1-lock-stamp {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(255, 252, 245, 0.14);
+}
+
+.ext-stamp-box.applied::after,
+.desk-self-sign-box.signed-ink::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  background-image: var(--tex-ink-grunge);
+  background-size: 220px 220px;
+  background-position: 32% 48%;
+  mix-blend-mode: multiply;
+  opacity: 0.38;
+}

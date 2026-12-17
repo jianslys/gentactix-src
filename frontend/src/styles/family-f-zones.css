@@ -1,0 +1,403 @@
+/* F1.Z2 中栏工作台 & F1.Z3 紧凑叠纸摞 + 左侧非阻塞预览弹出 */
+.f1-z2-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.f1-z2-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: none;
+  background-color: transparent;
+  background-image: var(--ao-paper-lamp), var(--img-f1-giant-paper);
+  background-size: 100% 100%, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 5px 12px rgba(var(--ao-deep-rgb), 0.56));
+}
+
+.f1-z2-empty-guide {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  font-family: 'SimSun', monospace;
+  font-size: 11px;
+  color: #4b4134;
+  text-align: center;
+  pointer-events: none;
+  padding: 8px 14px;
+  border: 1px solid rgba(86, 74, 58, 0.45);
+  background: rgba(226, 218, 200, 0.72);
+}
+
+.f1-bench-card {
+  position: absolute;
+  width: 316px;
+  max-width: 92%;
+  border: none;
+  box-shadow: none;
+  cursor: grab;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 6px 12px rgba(var(--ao-deep-rgb), 0.48))
+    drop-shadow(0 1px 2px rgba(var(--ao-contact-rgb), 0.54));
+}
+
+.f1-bench-card.folded {
+  width: 224px;
+}
+
+.f1-bench-card.dragging {
+  cursor: grabbing;
+  filter: drop-shadow(0 14px 24px rgba(var(--ao-deep-rgb), 0.64));
+}
+
+.f1-bench-card-hdr {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  background: #dfd6c1;
+  border-bottom: 1px solid #6b5b44;
+  font-size: 10px;
+}
+
+.f1-bench-card.folded .f1-bench-card-hdr {
+  border-bottom: none;
+}
+
+.f1-bench-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.f1-bench-formno,
+.f1-booklet-rev,
+.f1-booklet-page-num {
+  font-family: Consolas, monospace;
+  font-size: 8.5px;
+  color: #5b4d3c;
+  white-space: nowrap;
+}
+
+.f1-booklet-rev {
+  color: #8c2620;
+  font-weight: 700;
+}
+
+/* Z2 全部 4 册统一纯纸翻页尺寸样式（零皮套、零滚动条） */
+.f1-bench-card.kind-ref.expanded {
+  width: 312px;
+  height: 372px;
+  overflow: hidden;
+  background-color: #f3ecda;
+  background-image: var(--ao-paper-lamp), var(--img-paper-cotton);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(74, 61, 44, 0.44);
+  padding: 8px 12px 26px 18px;
+}
+
+.f1-bench-card.kind-ref.expanded::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-left: 1px solid rgba(68, 56, 42, 0.34);
+  background-image: linear-gradient(
+    180deg,
+    #524d46 0 12px,
+    transparent 12px calc(100% - 12px),
+    #524d46 calc(100% - 12px) 100%
+  );
+  pointer-events: none;
+}
+
+.f1-bench-card.kind-ref.folded {
+  width: 224px;
+  height: 68px;
+  overflow: hidden;
+  background-color: #ece3cf;
+  background-image: var(--ao-paper-lamp), var(--img-paper-pulp);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(74, 61, 44, 0.44);
+  padding: 6px 10px 6px 16px;
+  justify-content: center;
+}
+
+.f1-bench-card-body {
+  padding: 6px 6px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 9.5px;
+  line-height: 1.42;
+  overflow: hidden;
+}
+
+.f1-booklet-body {
+  flex: 1;
+  min-height: 0;
+  justify-content: flex-start;
+  font-family: 'SimSun', 'NSimSun', serif;
+}
+
+.f1-booklet-cover {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.f1-booklet-cover-sub {
+  font-size: 9.5px;
+  color: #4f4538;
+  border-bottom: 1px solid rgba(72, 58, 40, 0.34);
+  padding-bottom: 4px;
+}
+
+.f1-booklet-index-label {
+  font-size: 8.5px;
+  color: #6b5b48;
+  font-weight: 700;
+}
+
+.f1-booklet-index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.f1-booklet-index-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 3px 5px;
+  border: 1px solid #96876c;
+  background: #f6efe0;
+  color: #241d15;
+  font-family: 'SimSun', serif;
+  font-size: 9px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.f1-booklet-index-btn:hover {
+  background: #f0dfcf;
+  border-color: #8c3b32;
+}
+
+.f1-index-callsign {
+  font-family: Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #365066;
+  white-space: nowrap;
+}
+
+.f1-index-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.f1-index-pg {
+  font-family: Consolas, monospace;
+  font-size: 8.5px;
+  color: #8c2620;
+  font-weight: 700;
+}
+
+.f1-booklet-entry-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.f1-booklet-card {
+  padding: 7px 8px;
+  border: 1px solid #96876c;
+  background: #f8f2e4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f1-booklet-card-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+}
+
+.f1-booklet-card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8.5px;
+  color: #544736;
+}
+
+.f1-booklet-card-detail {
+  margin: 0;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: #2c241b;
+}
+
+.f1-rule-pill {
+  flex-shrink: 0;
+  font-size: 8px;
+  font-weight: 800;
+  padding: 0 3px;
+  border: 1px solid currentColor;
+}
+
+.f1-rule-pill.status-allowed { color: #1e6036; background: #e9f6ee; }
+
+.f1-rule-pill.status-restricted { color: #8f5407; background: #fdf4e3; }
+
+.f1-rule-pill.status-forbidden { color: #961e1a; background: #fcebe9; }
+
+.f1-booklet-foot-tip,
+.f1-bench-tip {
+  margin-top: auto;
+  font-size: 8.5px;
+  color: #6b5b47;
+  white-space: nowrap;
+}
+
+/* Z2 直填直签单据 */
+.f1-bench-card.kind-slip {
+  background-color: transparent;
+  background-image: var(--ao-paper-lamp), var(--img-paper-cotton);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  padding: 2px 4px 4px 4px;
+}
+
+.f1-bench-card.kind-slip.style-memo,
+.f1-bench-card.kind-slip[data-slip-id='O1.SLIP.PASS'],
+.f1-bench-card.kind-slip[data-slip-id='O1.SLIP.REQ'] {
+  background-image: var(--ao-paper-lamp), var(--img-paper-pulp);
+}
+
+.f1-bench-card.kind-slip[data-slip-id='O1.SLIP.SUPPLY'],
+.f1-bench-card.kind-slip[data-slip-id='O1.SLIP.RECEIPT'] {
+  background-image: var(--ao-paper-lamp), var(--img-paper-kraft);
+}
+
+.f1-bench-card.kind-slip.style-telegraph { background-image: var(--ao-paper-lamp), var(--img-paper-telegraph); }
+
+.f1-bench-card.kind-slip.style-mail { background-image: var(--ao-paper-lamp), var(--img-paper-mail); }
+
+.f1-bench-card.kind-slip.style-measure {
+  background-image: var(--ao-paper-lamp), var(--img-paper-alert-l);
+  padding-left: 18px;
+}
+
+.f1-bench-card.kind-slip.folded {
+  background-image: var(--img-paper-strip-perf);
+  padding-left: 24px;
+}
+
+.f1-bench-card.kind-slip.folded.style-order,
+.f1-bench-card.kind-slip.folded.style-measure {
+  background-image: var(--img-paper-strip-stripe);
+  padding-left: 28px;
+}
+
+.f1-bench-card.kind-slip .f1-bench-card-hdr {
+  background: transparent;
+  border-bottom: 1px solid rgba(86, 70, 50, 0.46);
+}
+
+.f1-bench-slip-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8.5px;
+  color: #54493b;
+}
+
+.f1-meta-signed { color: #24613b; font-weight: 700; white-space: nowrap; }
+
+.f1-meta-draft { color: #8c3b32; font-weight: 700; white-space: nowrap; }
+
+.f1-bench-slip-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  font-size: 9px;
+}
+
+.f1-bench-slip-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.f1-bench-field-label {
+  white-space: nowrap;
+  color: #3f352a;
+}
+
+.f1-bench-slip-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 9.5px;
+  padding: 1px 3px;
+}
+
+.f1-bench-slip-textarea {
+  width: 100%;
+  resize: none;
+  border: 1px solid rgba(72, 58, 40, 0.38);
+  background: rgba(252, 248, 236, 0.56);
+  color: #241d15;
+  font-family: 'SimSun', serif;
+  font-size: 9px;
+  padding: 3px 5px;
+}
+
+.f1-bench-slip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.f1-bench-signed-stamp {
+  font-size: 9px;
+  font-weight: 800;
+  color: #1f5c35;
+}
+
+/* F1.Z2 钱与私物卡 */
+.f1-bench-card.kind-misc {
+  width: 246px;
+  background-color: #f4ebd8;
+  background-image: var(--ao-paper-lamp), var(--img-paper-pulp);
+  background-size: 100% 100%, 100% 100%;
+  border: 1px solid rgba(74, 61, 44, 0.45);
+}

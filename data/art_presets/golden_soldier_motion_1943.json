@@ -1,0 +1,73 @@
+{
+  "schema_version": "gentactix_soldier_motion_v1",
+  "px_per_m": 96,
+  "gait_modes": {
+    "walk": {
+      "front_x_px": 25.0,
+      "rear_x_px": -39.0,
+      "stance_frac": 0.52,
+      "cycle_m": 1.2821
+    },
+    "sprint": {
+      "front_x_px": 29.0,
+      "rear_x_px": -43.0,
+      "stance_frac": 0.315,
+      "cycle_m": 2.381
+    },
+    "crouch": {
+      "front_x_px": 22.0,
+      "rear_x_px": -36.0,
+      "stance_frac": 0.43,
+      "cycle_m": 1.405
+    },
+    "prone_cycle_m": 0.56
+  },
+  "kinematics": {
+    "baseWalkMps": 1.4,
+    "baseSprintMps": 3.45,
+    "slungSprintBoost": 1.06,
+    "baseCrouchMps": 0.95,
+    "baseProneMps": 0.54,
+    "accelMps2": 7.2,
+    "brakeMps2": 11.5,
+    "turnRateStandDegS": 290,
+    "turnRateCrouchDegS": 210,
+    "turnRateProneDegS": 92
+  },
+  "action_gates_ms": {
+    "raise_weapon_stand": 240,
+    "sling_toggle_rifle": 460,
+    "stow_rifle": 650,
+    "stow_bipod_mg": 1350,
+    "deploy_rifle": 550,
+    "deploy_bipod_mg": 1400,
+    "prone_to_crouch": 900,
+    "crouch_to_stand": 650,
+    "stand_to_crouch": 520,
+    "crouch_to_prone": 700,
+    "squat_direct": 480,
+    "emergency_drop": 450
+  },
+  "injury_and_load": {
+    "lower_limb_sprint_lock": 0.45,
+    "load_slowdown_start_kg": 18.0,
+    "suppression_crouch_threshold": 0.6,
+    "suppression_prone_threshold": 0.72
+  },
+  "slung_kar98k_atlas": {
+    "file": "mod_p2_back_kar98k_slung7_512_atlas.png",
+    "frames": 7,
+    "frame_size_px": 512,
+    "render_scale_96px_m": 0.5,
+    "offset_px_256": [-17, 20],
+    "bake_params": {
+      "rotX": -86,
+      "rotY": -72,
+      "rotZ": 7,
+      "screenRot": 31,
+      "swingAxis": "world_y",
+      "swingHalfDeg": 4,
+      "muzzleHighlight": 0.8
+    }
+  }
+}

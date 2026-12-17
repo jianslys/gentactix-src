@@ -1,0 +1,18 @@
+{
+  "name": "golden_1943_ostketten",
+  "px_per_m": 24.0,
+  "soldier_canvas_px": 64,
+  "vehicle_canvas_px": 256,
+  "tracks": "ostketten_wide",
+  "livery": "dunkelgelb",
+  "outSize": 256,
+  "quantLevels": 64,
+  "quantMix": 1,
+  "covThresh": 0.75,
+  "bright": 1,
+  "sat": 1,
+  "silAlpha": 0.39,
+  "creaseAlpha": 0.41,
+  "creaseThresh": 0.57,
+  "inkHex": "#24292e"
+}

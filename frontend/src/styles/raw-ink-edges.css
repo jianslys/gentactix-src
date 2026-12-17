@@ -1,0 +1,412 @@
+/* ==========================================================================
+   GenTactix V2 · 去毛玻璃 / 去平滑边缘 / 干涩墨线与纤维纸面材质覆盖层
+   低配友好：零 backdrop-filter、零实时 SVG 模糊滤镜，纯静态多点切边 + 平铺纸纹 + 断墨框线
+   ========================================================================== */
+
+:root {
+  --ink-frame-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M2 2.4 L14 1.8 L24 2.3 L36 1.9 L46 2.3 M45.8 2.2 L46.2 15 L45.7 28 L46.1 45.8 M46 45.9 L33 46.2 L19 45.6 L2.2 46.0 M2.1 45.7 L1.8 31 L2.3 17 L2.0 2.2' stroke='%234a3d2d' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  --ink-stamp-frame-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M2.5 2.4 L45.5 2.5 L45.6 45.6 L2.4 45.5 Z' stroke='%238c2b23' stroke-width='1.8' fill='none'/%3E%3C/svg%3E");
+}
+
+/* 1. 清零现代圆角，所有纸面、表格框与按钮保持粗切角 */
+.desk-slip-paper,
+.clipboard-clipped-sheet,
+.f1-z2-canvas,
+.f1-bench-card,
+.f1-z1-booklet,
+.f1-z3-sheet,
+.f1-booklet-card,
+.f1-booklet-index-btn,
+.m-drawing-guide,
+.cad-mode-menu,
+.cad-mode-item,
+.m1-pen-tray,
+.p1-plaque-rack,
+.p1-unit-plaque,
+.a1-book-sheet,
+.a1-slip-card,
+.a1-add-wave-btn,
+.a1-focus-all-btn,
+.a1-sign-btn,
+.a1-col-locked-badge,
+.a1-lock-stamp,
+.cmd-time-card,
+.cmd-locked-pill,
+.q-checklist-panel,
+.q-drop-slot,
+.q-slotted-card,
+.q-measure-receipt,
+.q-qty-pill,
+.q-sign-btn,
+.o1a-wallet-body,
+.o1a-misc-chip,
+.o1a-wallet-count,
+.basic-legend-panel,
+.basic-legend-section,
+.parchment-btn,
+.parchment-btn-primary,
+.paper-inline-btn,
+.desk-ink-btn,
+.tactical-map-stamp span,
+.tactical-scale,
+.ext-stamp-box,
+.desk-self-sign-box,
+.corner-back-fold,
+.panel,
+.lane,
+.card,
+.btn {
+  border-radius: 0 !important;
+}
+
+/* 2. 不规则撕裂与锯齿纸边裁切（绝不作用在带外伸金属夹或书签的父壳层上） */
+.desk-slip-paper,
+.clipboard-clipped-sheet,
+.f1-z2-canvas,
+.f1-bench-card.kind-ref,
+.f1-bench-card.kind-slip,
+.a1-book-sheet,
+.q-checklist-panel,
+.basic-legend-panel {
+  clip-path: url(#gtx-clip-deckle-a);
+}
+
+.f1-z1-booklet,
+.f1-bench-card.kind-misc,
+.m-drawing-guide,
+.cad-mode-menu,
+.cmd-time-card,
+.o1a-wallet-body {
+  clip-path: url(#gtx-clip-deckle-b);
+}
+
+.a1-slip-card,
+.p1-unit-plaque,
+.f1-booklet-card,
+.f1-booklet-index-btn,
+.q-slotted-card,
+.o1a-misc-chip,
+.tactical-map-stamp span,
+.tactical-scale {
+  clip-path: url(#gtx-clip-card-notch);
+}
+
+.a1-ledger-tab {
+  border-radius: 0 !important;
+  background: #d8ceb7 !important;
+  clip-path: url(#gtx-clip-tab-deckle);
+}
+
+.a1-ledger-tab:hover {
+  background: #e4dbc7 !important;
+}
+
+.a1-ledger-tab.active {
+  background: #ede4cf !important;
+  border-top: 2px solid #8c2620;
+  border-bottom-color: #ede4cf;
+}
+
+.a1-ledger-tab.locked {
+  background: #ccc4b2 !important;
+}
+
+/* 3. 把真实纸纹颗粒 noise_archival_grain.png 以干涩正片叠底盖上所有纸张表面（不改任何定位属性） */
+.a1-book-sheet {
+  position: relative;
+}
+
+.desk-slip-paper::before,
+.a1-book-sheet::before,
+.m-drawing-guide::before,
+.cad-mode-menu::before,
+.basic-legend-panel::before,
+.q-checklist-panel::before,
+.f1-bench-card.expanded::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--tex-grain);
+  background-size: 256px 256px;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.25;
+  z-index: 4;
+}
+
+/* 4. 档案文书清晰实线双栏框与铅印分隔（零杂乱 SVG 虚线） */
+.m-drawing-guide,
+.cad-mode-menu,
+.basic-legend-panel,
+.basic-legend-section,
+.q-checklist-panel,
+.q-drop-slot,
+.p1-unit-plaque,
+.a1-slip-card,
+.f1-booklet-card,
+.f1-booklet-index-btn {
+  border-width: 1.4px;
+  border-style: solid;
+  border-image-source: var(--ink-frame-svg);
+  border-image-slice: 6;
+  border-image-repeat: round;
+}
+
+.tactical-map-stamp span,
+.ext-stamp-box,
+.q-pencil-mark,
+.a1-lock-stamp,
+.cmd-locked-pill,
+.f1-rule-pill {
+  border-width: 1.8px;
+  border-style: solid;
+  border-image-source: var(--ink-stamp-frame-svg);
+  border-image-slice: 6;
+  border-image-repeat: round;
+}
+
+.field-page-hdr,
+.desk-slip-title-block,
+.a1-page-nav {
+  background-image: none;
+  border-bottom: 3px double rgba(54, 44, 32, 0.56);
+  padding-bottom: 5px;
+}
+
+.m-guide-hdr,
+.desk-slip-hdr,
+.q-checklist-hdr,
+.f1-bench-card-hdr,
+.p1-section-label,
+.a1-single-wave-hdr {
+  background-image: none;
+  border-bottom: 1px solid rgba(58, 48, 36, 0.34);
+  padding-bottom: 3px;
+}
+
+.desk-slip-actions,
+.field-ruled-note,
+.q-sign-footer,
+.a1-sign-footer,
+.p1-fixed-dock,
+.p1-footer-bar {
+  background-image: none;
+  border-top: 1px solid rgba(58, 48, 36, 0.32);
+  padding-top: 6px;
+}
+
+.desk-slip-input,
+.a1-time-input,
+.f1-bench-slip-input {
+  background-image: none;
+  border-bottom: 1px solid rgba(46, 38, 28, 0.52);
+  padding-bottom: 2px;
+}
+
+.desk-slip-textarea,
+.p5-blank-rules {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 17px,
+    rgba(64, 54, 40, 0.24) 17px,
+    rgba(64, 54, 40, 0.24) 18px
+  );
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: 100% 18px;
+}
+
+/* 5. 清零磨砂奶白感与大面积飘浮光雾阴影，收紧为干脆接触影 */
+.placeholder-white-box {
+  background: #ece3cc;
+  color: #1f1a14;
+  border: 1.5px solid #3c3124;
+  box-shadow: 2px 3px 0 rgba(18, 14, 10, 0.34);
+}
+
+.desk-floating-slip,
+.clipboard-textured-board,
+.o1a-wallet-body,
+.q-checklist-panel,
+.q-measure-receipt {
+  box-shadow:
+    2px 3px 0 rgba(16, 12, 8, 0.36),
+    5px 8px 14px rgba(12, 10, 8, 0.42);
+}
+
+.desk-floating-slip.dragging {
+  box-shadow:
+    4px 7px 0 rgba(16, 12, 8, 0.3),
+    10px 14px 18px rgba(12, 10, 8, 0.48);
+}
+
+.basic-legend-panel.parchment-dock {
+  background: #e5ddc4;
+  outline: none;
+  box-shadow:
+    2px 3px 0 rgba(22, 20, 14, 0.36),
+    4px 6px 10px rgba(20, 18, 12, 0.32);
+}
+
+.basic-legend-panel.parchment-dock .parchment-dock-hdr {
+  background: #dad0b2;
+  border-bottom: 1px solid #6c6952;
+}
+
+.basic-legend-panel.parchment-dock .basic-legend-section {
+  background: #ebe3cc;
+}
+
+.m-guide-chip {
+  background: #e2d7bc;
+  border: 1px solid #665842;
+}
+
+.top-hud-bar,
+.top-tier1 {
+  background: #172024;
+  border-bottom-color: #364144;
+}
+
+.top-skin-toggle {
+  background: #222b30;
+  border: 1px solid #8e7b52;
+}
+
+.tactical-scale {
+  background: #e9e2ca;
+  border-width: 1.4px;
+  border-image-source: var(--ink-frame-svg);
+  border-image-slice: 6;
+  border-image-repeat: round;
+}
+
+/* 6. 野战手写板 (O1) 物理外形、金属夹拖拽条与右缘露角交互 */
+[data-window-id='O1'].floating-window,
+.o1-physical-shell {
+  background: transparent !important;
+  color: #111827 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  max-width: none !important;
+  z-index: 26;
+  transform-origin: right center;
+  will-change: transform;
+}
+
+.o1-physical-shell.o1-stowed {
+  transform: translateX(calc(100% - 46px)) rotate(1.5deg);
+}
+
+.o1-clamp-grip-bar {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 146px;
+  height: 62px;
+  z-index: 9;
+  cursor: grab;
+  user-select: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 6px 2px 0 2px;
+}
+
+.o1-clamp-grip-bar:active {
+  cursor: grabbing;
+}
+
+.o1-clamp-tag {
+  position: absolute;
+  left: 2px;
+  top: 4px;
+}
+
+.o1-brass-edge-ops {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.88;
+  transition: opacity 0.14s ease;
+}
+
+.o1-physical-shell:hover .o1-brass-edge-ops,
+.o1-brass-edge-ops:focus-within {
+  opacity: 1;
+}
+
+.o1-edge-tab-btn {
+  position: relative;
+  padding: 2px 6px;
+  background: #3a3123;
+  color: #e9dec4;
+  border: 1px solid #7d6b4e;
+  font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.o1-edge-tab-btn:hover {
+  background: #52432f;
+  border-color: #c2a775;
+}
+
+.o1-edge-tab-btn.stow:hover {
+  background: #6e261f;
+  border-color: #b45348;
+}
+
+.o1-stowed-edge-hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 52px;
+  z-index: 12;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 18px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.o1-stowed-edge-mark {
+  writing-mode: vertical-rl;
+  font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #dcd0b4;
+  text-shadow: 0 1px 2px #14100b;
+  opacity: 0.84;
+}
+
+/* 7. 邻近像素模式（Nearest / pixelated）：全部 UI 道具与纸木载体禁用浏览器双线性模糊 */
+[data-layer='8'],
+[data-layer='8'] img {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* 烘焙印刷字图集保留平滑抗锯齿，避免汉字发虚或断笔 */
+[data-layer='8'] .baked-ink-img,
+[data-layer='8'] img[src*='/assets/ui/baked/'] {
+  image-rendering: auto;
+}

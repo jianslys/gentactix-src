@@ -1,0 +1,104 @@
+/* ==========================================================================
+   GenTactix V2 · V3.1 纯平扫无方向材质实装层（双态切换：field 战地旧化 / drafting 制图原底）
+   所有贴图均严格四象限无方向照明 + 各向同性 Cavity AO，由本样式层叠加统一顶光反差与接触 AO。
+   ========================================================================== */
+:root {
+  --o1-rail-width: 336px;
+  --ao-contact-rgb: 20, 26, 32;
+  --ao-deep-rgb: 14, 18, 24;
+  --ao-wood-vignette: none;
+  --ao-paper-lamp: none;
+
+  /* 公共无方向叠层纹理 */
+  --tex-grain: url('/assets/ui/tex/noise_archival_grain.png');
+  --tex-ink-grunge: url('/assets/ui/tex/decal_ink_grunge.png');
+  --tex-cloth: url('/assets/ui/tex/canvas_bookcloth.png');
+  --tex-leather: url('/assets/ui/tex/leather_saddle.png');
+  --tex-steel: url('/assets/ui/tex/metal_blued_steel.png');
+
+  /* 默认皮肤：field（战地重旧化烘培版） */
+  --img-f1-wood-full: url('/assets/ui/field/f1_wood_full.png');
+  --img-f1-wood-tile: url('/assets/ui/field/f1_wood_tile.png');
+  --img-f1-handle: url('/assets/ui/field/f1_handle.png');
+  --img-f1-giant-paper: url('/assets/ui/field/f1_z2_giant_paper.png');
+  --img-f1-booklet: url('/assets/ui/field/f1_booklet_base.png');
+  --img-f1-book-open: url('/assets/ui/field/f1_book_open.png');
+  --img-o1-board: url('/assets/ui/field/o1_board.png');
+  --img-o1-clamp: url('/assets/ui/field/o1_clamp.png');
+  --img-o1-roster: url('/assets/ui/field/o1_sheet_roster.png');
+  --img-o1-bookmark: url('/assets/ui/field/o1_cmd_bookmark.png');
+  --img-o1a-closed: url('/assets/ui/field/o1a_wallet_closed.png');
+  --img-o1a-open: url('/assets/ui/field/o1a_wallet_open.png');
+  --img-m1-tray: url('/assets/ui/field/m1_pen_tray.png');
+  --img-m2-ruler: url('/assets/ui/field/m2_ruler_celluloid.png');
+  --img-m3-eraser: url('/assets/ui/field/m3_eraser.png');
+  --img-m-time-card: url('/assets/ui/field/m_time_card.png');
+  --img-a1-handle: url('/assets/ui/field/a1_handle.png');
+  --img-a1-paper: url('/assets/ui/field/a1_book_paper.png');
+  --img-a1-slip: url('/assets/ui/field/a1_slip_card.png');
+  --img-paper-cotton: url('/assets/ui/field/paper_cotton_cream.png');
+  --img-paper-pulp: url('/assets/ui/field/paper_pulp_gray.png');
+  --img-paper-tear: url('/assets/ui/field/paper_tear_pad.png');
+  --img-paper-telegraph: url('/assets/ui/field/paper_telegraph_ochre.png');
+  --img-paper-mail: url('/assets/ui/field/paper_mail_slate.png');
+  --img-paper-kraft: url('/assets/ui/field/paper_supply_kraft.png');
+  --img-paper-alert-p: url('/assets/ui/field/paper_measure_alert_portrait.png');
+  --img-paper-alert-l: url('/assets/ui/field/paper_measure_alert_landscape.png');
+  --img-paper-strip-perf: url('/assets/ui/field/paper_strip_perforated.png');
+  --img-paper-strip-stripe: url('/assets/ui/field/paper_strip_stripe.png');
+}
+
+/* 一键切换：洁净制图室精修底图版（drafting） */
+:root[data-ui-skin='drafting'] {
+  --img-f1-wood-full: url('/assets/ui/drafting/f1_wood_full.png');
+  --img-f1-wood-tile: url('/assets/ui/drafting/f1_wood_tile.png');
+  --img-f1-handle: url('/assets/ui/drafting/f1_handle.png');
+  --img-f1-giant-paper: url('/assets/ui/drafting/f1_z2_giant_paper.png');
+  --img-f1-booklet: url('/assets/ui/drafting/f1_booklet_base.png');
+  --img-f1-book-open: url('/assets/ui/drafting/f1_book_open.png');
+  --img-o1-board: url('/assets/ui/drafting/o1_board.png');
+  --img-o1-clamp: url('/assets/ui/drafting/o1_clamp.png');
+  --img-o1-roster: url('/assets/ui/drafting/o1_sheet_roster.png');
+  --img-o1-bookmark: url('/assets/ui/drafting/o1_cmd_bookmark.png');
+  --img-o1a-closed: url('/assets/ui/drafting/o1a_wallet_closed.png');
+  --img-o1a-open: url('/assets/ui/drafting/o1a_wallet_open.png');
+  --img-m1-tray: url('/assets/ui/drafting/m1_pen_tray.png');
+  --img-m2-ruler: url('/assets/ui/drafting/m2_ruler_celluloid.png');
+  --img-m3-eraser: url('/assets/ui/drafting/m3_eraser.png');
+  --img-m-time-card: url('/assets/ui/drafting/m_time_card.png');
+  --img-a1-handle: url('/assets/ui/drafting/a1_handle.png');
+  --img-a1-paper: url('/assets/ui/drafting/a1_book_paper.png');
+  --img-a1-slip: url('/assets/ui/drafting/a1_slip_card.png');
+  --img-paper-cotton: url('/assets/ui/drafting/paper_cotton_cream.png');
+  --img-paper-pulp: url('/assets/ui/drafting/paper_pulp_gray.png');
+  --img-paper-tear: url('/assets/ui/drafting/paper_tear_pad.png');
+  --img-paper-telegraph: url('/assets/ui/drafting/paper_telegraph_ochre.png');
+  --img-paper-mail: url('/assets/ui/drafting/paper_mail_slate.png');
+  --img-paper-kraft: url('/assets/ui/drafting/paper_supply_kraft.png');
+  --img-paper-alert-p: url('/assets/ui/drafting/paper_measure_alert_portrait.png');
+  --img-paper-alert-l: url('/assets/ui/drafting/paper_measure_alert_landscape.png');
+  --img-paper-strip-perf: url('/assets/ui/drafting/paper_strip_perforated.png');
+  --img-paper-strip-stripe: url('/assets/ui/drafting/paper_strip_stripe.png');
+}
+
+/* W1 顶栏一键皮肤切换按钮 */
+.top-skin-toggle {
+  pointer-events: auto;
+  background: #222b30;
+  border: 1px solid #8f7b52;
+  color: #e6dcc2;
+  font-family: var(--gtx-font-print, 'Huiwen-mincho', 'Noto Serif SC', 'STSong', serif);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 0;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.top-skin-toggle:hover {
+  background: #2e383f;
+  border-color: #dec382;
+  color: #fff5dc;
+}

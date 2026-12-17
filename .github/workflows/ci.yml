@@ -1,0 +1,87 @@
+name: GenTactix V2 CI Gate
+
+on:
+  push:
+    branches: [demo, main]
+  pull_request:
+    branches: [demo, main]
+
+jobs:
+  rust-backend:
+    name: Rust Check, Test & Stress Benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Cargo Check All Targets
+        run: cargo check --workspace --all-targets
+      - name: Cargo Test Workspace
+        run: cargo test --workspace
+      - name: Build Server Binary
+        run: cargo build -p gentactix-server
+      - name: Phase 4 20-Tick Stress & Determinism Benchmark
+        run: python3 scripts/stress_demo_benchmark.py
+
+  frontend-and-gates:
+    name: Frontend Typecheck, Vitest, Build & Repo Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install PyYAML & Audit Governance Gates
+        run: |
+          pip install pyyaml
+          python3 scripts/audit_repo_gates.py
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: TypeScript Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+      - name: Vitest Unit & Integration Suite
+        working-directory: frontend
+        run: npm test -- --run
+      - name: Vite Production Build
+        working-directory: frontend
+        run: npm run build
+
+  e2e-webgl2:
+    name: Live Playwright WebGL2 E2E Regression
+    runs-on: ubuntu-latest
+    needs: [rust-backend, frontend-and-gates]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build Rust Server
+        run: cargo build -p gentactix-server
+      - name: Install Frontend & Chromium
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run build
+      - name: Run Live Playwright WebGL2 E2E Suite
+        run: |
+          ./target/debug/gentactix-server --listen 127.0.0.1:8767 --scenario data/scenarios/sandbox_test.json &
+          SRV_PID=$!
+          trap "kill $SRV_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:8767/health >/dev/null; then break; fi
+            sleep 0.25
+          done
+          cd frontend
+          npx playwright test

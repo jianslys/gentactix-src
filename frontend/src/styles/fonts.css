@@ -1,0 +1,261 @@
+/* ==========================================================================
+   GenTactix V2 · 离线铅印 / 打字机 / 张清平硬笔行书 & 龙藏体手写材质栈
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Huiwen-mincho';
+  src: url('/assets/fonts/huiwen-mincho-sub.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bad Script Aligned';
+  src: url('/assets/fonts/bad-script-cyrillic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 82%;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Special Elite';
+  src: url('/assets/fonts/special-elite-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('/assets/fonts/courier-prime-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Courier Prime';
+  src: url('/assets/fonts/courier-prime-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --gtx-font-print: 'Huiwen-mincho', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --gtx-font-hand: 'Bad Script Aligned', '瑞美加张清平硬笔行书', 'Long Cang', 'Huiwen-mincho', cursive, serif;
+  --gtx-font-brush: 'Bad Script Aligned', 'Long Cang', '瑞美加张清平硬笔行书', 'Huiwen-mincho', cursive, serif;
+  --gtx-font-typewriter: 'Special Elite', 'Courier Prime', 'Huiwen-mincho', monospace;
+  --gtx-font-mono: 'Courier Prime', 'Huiwen-mincho', monospace;
+  --gtx-font-ui: var(--gtx-font-print);
+  --gtx-sans: var(--gtx-font-print);
+  --tex-ink-mask: url('/assets/ui/tex/ink_letterpress_mask.png');
+}
+
+/* 1. 档案铅印与纸面体系：汇文明朝体做正式表单栏目印刷 */
+.top-hud-bar,
+.top-skin-toggle,
+.parchment-dock,
+.basic-legend-panel,
+.field-page-wrap,
+.desk-slip-paper,
+.cmd-bookmark-body,
+.cmd-edge-tab,
+.o1-edge-tab-btn,
+.o1-stowed-edge-mark,
+.o1a-wallet-body,
+.o1a-stowed-stamp,
+.free-stack-slip,
+.f1-z1-booklet,
+.f1-booklet-body,
+.f1-booklet-index-btn,
+.f1-bench-card,
+.f1-z2-empty-guide,
+.a1-book-sheet,
+.a1-ledger-tab,
+.a1-matrix-table,
+.a1-add-wave-btn,
+.a1-focus-all-btn,
+.m-drawing-guide,
+.cad-mode-menu,
+.p1-unit-plaque,
+.q-checklist-panel,
+.q-measure-receipt,
+.paper-inline-btn,
+.desk-ink-btn,
+.corner-back-fold,
+.shred-confirm-popover,
+.tactical-title-heading,
+.tactical-map-stamp {
+  font-family: var(--gtx-font-print);
+  letter-spacing: 0.02em;
+}
+
+.field-page-wrap,
+.desk-slip-paper,
+.cmd-bookmark-body,
+.f1-booklet-body,
+.a1-book-sheet,
+.q-checklist-panel,
+.q-measure-receipt,
+.tactical-map-title {
+  color: #211912;
+}
+
+/* 2. 机械打字机编码与数字 */
+.txt-typewriter,
+.desk-slip-formno,
+.f1-bench-formno,
+.f1-booklet-rev,
+.f1-booklet-page-num,
+.f1-z1-code,
+.f1-index-callsign,
+.f1-index-pg,
+.top-clock,
+.cmd-time-card,
+.a1-time-input,
+.tactical-title-details,
+.tactical-scale,
+.o1a-stowed-count,
+.o1a-misc-amt,
+.inspector-datum b {
+  font-family: var(--gtx-font-typewriter);
+}
+
+/* 3. 张清平硬笔行书（手填表单与档案注记） + 龙藏体（手批签押与红蓝铅笔标注） */
+.txt-hand,
+.desk-slip-input,
+.f1-bench-slip-input {
+  font-family: var(--gtx-font-hand);
+  font-size: 15px;
+  line-height: 1.25;
+  min-height: 21px;
+  padding: 1px 3px 2px 3px;
+  color: #142b52;
+  letter-spacing: 0.01em;
+  mix-blend-mode: multiply;
+}
+
+.desk-slip-textarea,
+.f1-bench-slip-textarea,
+.p5-hand-entry {
+  font-family: var(--gtx-font-hand);
+  font-size: 14px;
+  line-height: 19px;
+  color: #142b52;
+  mix-blend-mode: multiply;
+}
+
+.cmd-hand-note {
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(126, 34, 27, 0.28);
+  font-family: var(--gtx-font-brush);
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #7e221b;
+  transform: rotate(-0.6deg);
+  mix-blend-mode: multiply;
+}
+
+.f1-bench-signed-stamp,
+.desk-self-sign-box.signed-ink,
+.q-pencil-mark {
+  font-family: var(--gtx-font-brush);
+  font-size: 14.5px;
+  mix-blend-mode: multiply;
+}
+
+.desk-sign-flourish {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: middle;
+  color: #142b52;
+  transform: rotate(-1.5deg);
+}
+
+.desk-slip-title,
+.tactical-title-heading {
+  letter-spacing: 0.14em;
+}
+
+.ext-stamp-box.applied {
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+
+.q-receipt-stamp,
+.a1-lock-stamp {
+  font-family: var(--gtx-font-print);
+  mix-blend-mode: multiply;
+}
+
+/* 4. 预烘焙静态纹理与动态 WebGL2 贴图容器（整像素对齐，无中心偏移模糊） */
+.ink-bake-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.ink-bake-wrap.multiline {
+  display: block;
+  width: 100%;
+}
+
+.ink-bake-host.baked-ready {
+  position: absolute;
+  inset: 0;
+  color: transparent !important;
+  text-shadow: none !important;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ink-baked-img {
+  display: block;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  max-width: 100%;
+  height: auto;
+}
+
+.ink-input-shell,
+.ink-textarea-shell {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.ink-textarea-shell {
+  width: 100%;
+  display: block;
+}
+
+.ink-baked-masked {
+  color: transparent !important;
+  text-shadow: none !important;
+  caret-color: #142b52;
+}
+
+.ink-baked-input-overlay {
+  position: absolute;
+  left: 1px;
+  top: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.ink-baked-textarea-overlay {
+  position: absolute;
+  left: 1px;
+  top: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}

@@ -1,0 +1,189 @@
+/* F1.Z1 左栏：叠放纯纸册子架（统一纯纸尺寸样式 · 无皮套封面 · 阶梯错层露出封头） */
+.f1-z1-rack {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: visible;
+}
+
+.f1-z1-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 4px 8px 4px;
+}
+
+.f1-z1-stack {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+  overflow: visible;
+}
+
+/* 全部 4 本纯纸骑马钉册子完全同一物理尺寸与同一油印白棉纸质感，悬停时本体向右滑出一截 */
+.f1-z1-booklet {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  flex-shrink: 0;
+  margin-top: -76px;
+  padding: 9px 10px 9px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: grab;
+  user-select: none;
+  color: #262018;
+  font-family: 'SimSun', 'NSimSun', serif;
+  background-color: #ece3cf;
+  background-image: var(--img-paper-pulp);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border: 1.5px solid #4e3f2d;
+  border-radius: 0;
+  box-shadow:
+    2px 2px 0 rgba(18, 13, 8, 0.42),
+    3px 4px 6px rgba(18, 13, 8, 0.36);
+  transition: transform 0.13s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease;
+}
+
+.f1-z1-booklet:first-child {
+  margin-top: 0;
+}
+
+/* 左侧骑马钉装订线与两枚金属书钉 */
+.f1-z1-booklet::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  border-left: 1px solid rgba(68, 56, 42, 0.34);
+  background-image: linear-gradient(
+    180deg,
+    #524d46 0 12px,
+    transparent 12px calc(100% - 12px),
+    #524d46 calc(100% - 12px) 100%
+  );
+  pointer-events: none;
+}
+
+.f1-z1-booklet:hover,
+.f1-z1-booklet:focus-visible {
+  z-index: 30 !important;
+  transform: translateX(24px) translateY(-2px);
+  box-shadow:
+    4px 5px 0 rgba(18, 13, 8, 0.48),
+    7px 9px 12px rgba(18, 13, 8, 0.45);
+  outline: none;
+}
+
+.f1-z1-booklet-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(68, 56, 42, 0.32);
+}
+
+.f1-z1-code {
+  font-family: Consolas, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #5b2e26;
+  padding: 0 3px;
+  border: 1px solid rgba(91, 46, 38, 0.45);
+  background: rgba(255, 250, 240, 0.55);
+}
+
+.f1-z1-tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #4b4032;
+}
+
+.f1-z1-booklet-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1f1a14;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.f1-z1-booklet-sub {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.35;
+  color: #4f4538;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.f1-z1-booklet-foot {
+  margin-top: auto;
+  font-size: 8.5px;
+  color: #6b5e4d;
+  border-top: 1px solid rgba(68, 56, 42, 0.28);
+  padding-top: 3px;
+}
+
+.f1-z1-out-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f1-z1-empty-slot {
+  padding: 5px 8px;
+  border: 1px solid rgba(206, 186, 146, 0.44);
+  background: rgba(18, 13, 9, 0.34);
+  color: #dfd1b4;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.f1-z1-empty-slot:hover {
+  border-color: #ebd6a6;
+  background: rgba(34, 24, 14, 0.52);
+}
+
+.f1-z1-empty-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.f1-z1-empty-hint {
+  font-size: 8.5px;
+  color: #e6c48a;
+  white-space: nowrap;
+}
+
+.f1-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 140;
+  pointer-events: none;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  background: #f5eedb;
+  color: #241d15;
+  border: 1.5px solid #8c2620;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.52);
+}

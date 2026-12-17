@@ -1,0 +1,166 @@
+/* 副地图印刷边饰（自动避让左侧工具坞，零遮挡） */
+.tactical-map-title {
+  position: absolute;
+  top: 122px;
+  z-index: 6;
+  color: #46493c;
+  pointer-events: auto;
+  animation: marginaliaFadeIn 180ms ease-out;
+}
+
+.tactical-title-btn {
+  display: block;
+  text-align: left;
+  padding: 10px 14px 10px 6px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tactical-title-heading {
+  display: block;
+  font-family: var(--gtx-font-print, "Huiwen-mincho", "Noto Serif SC", "Songti SC", Georgia, serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  text-shadow: 0 0 0.55px rgba(58, 52, 38, 0.34);
+  transition: font-size 0.24s ease, letter-spacing 0.24s ease;
+}
+
+.tactical-title-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  font: 8px var(--gtx-font-mono, Consolas, monospace);
+  letter-spacing: 1.5px;
+  color: #747562;
+  transition: opacity 0.2s ease, max-height 0.24s ease;
+  max-height: 40px;
+  overflow: hidden;
+}
+
+.tactical-map-title.compact .tactical-title-heading {
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.tactical-map-title.compact .tactical-title-details {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0;
+}
+
+.tactical-map-stamp {
+  position: absolute;
+  top: 104px;
+  z-index: 6;
+  color: #756d54;
+  font: 10px var(--gtx-font-print, "Huiwen-mincho", "Noto Serif SC", serif);
+  letter-spacing: 3px;
+  writing-mode: vertical-rl;
+  pointer-events: none;
+  animation: marginaliaFadeIn 300ms ease-out;
+}
+
+.tactical-map-stamp span {
+  border: 1px solid #969076;
+  padding: 8px 5px;
+  background: #dfd9be;
+}
+
+.tactical-compass {
+  position: absolute;
+  top: 196px;
+  z-index: 6;
+  color: #525c54;
+  pointer-events: none;
+  animation: marginaliaFadeIn 160ms ease-out;
+}
+
+.tactical-scale {
+  padding: 6px 12px 5px;
+  pointer-events: none;
+  color: #373b32;
+  background: #f0ebd7;
+  border: 1px solid #75795a;
+  animation: marginaliaFadeIn 140ms ease-out;
+}
+
+.tactical-scale .scale-text {
+  font: 9px var(--gtx-font-mono, Consolas, monospace);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.tactical-scale .scale-bar {
+  display: flex;
+  border: 1px solid #363a30;
+  height: 5px;
+  width: 120px;
+}
+
+.tactical-scale .scale-bar i {
+  flex: 1;
+  background: #363a30;
+}
+
+.tactical-scale .scale-bar i:nth-child(even) {
+  background: #f6f1e3;
+}
+
+.tactical-scale .scale-caption {
+  font: 8px var(--gtx-font-mono, Consolas, monospace);
+  text-align: center;
+  letter-spacing: 0.6px;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+/* 副地图干脆切图展开（去雾膜遮罩） */
+.map-stage-unfolding {
+  transform-origin: center top;
+  animation: tacticalMapUnfold 140ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tactical-crease-sweep,
+.tactical-fold-ghost {
+  display: none;
+}
+
+@keyframes tacticalMapUnfold {
+  0% {
+    transform: translateY(6px) scale(0.992);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes marginaliaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-stage-unfolding,
+  .tactical-crease-sweep,
+  .tactical-fold-ghost,
+  .tactical-map-title,
+  .tactical-map-stamp,
+  .tactical-compass,
+  .tactical-scale {
+    animation: none !important;
+    transition: none !important;
+  }
+}

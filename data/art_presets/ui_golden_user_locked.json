@@ -1,0 +1,23 @@
+{
+  "mode": "pixel_approx",
+  "pixelStep": 6,
+  "covThresh": 0.9,
+  "matteSmooth": 0.58,
+  "highlightTame": 1,
+  "quantLevels": 55,
+  "quantMix": 1,
+  "bright": 1,
+  "sat": 0.91,
+  "warmth": 0.03,
+  "inkHex": "#24292e",
+  "silRadius": 2,
+  "silAlpha": 0.53,
+  "silBlur": 0.4,
+  "creaseGradLo": 12,
+  "creaseValley": 0.75,
+  "creaseThresh": 0.85,
+  "creaseRadius": 1,
+  "creaseAlpha": 0.52,
+  "creaseBlur": 0.2,
+  "paperCreaseScale": 0.35
+}

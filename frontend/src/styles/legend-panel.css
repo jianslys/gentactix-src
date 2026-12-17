@@ -1,0 +1,115 @@
+/* ==========================================================================
+   计算机基础 UI 正典（白灰底色 · 1px 实线边框 · 表格化信息 · 零过度装饰）
+   涵盖：W3 单位编制卡片 / W5 沉浸式连续横线手写板 / W9 鼠标旁实例信息框 / W10 右下角图例视图开关
+   ========================================================================== */
+.basic-ui-win {
+  position: fixed;
+  z-index: 60;
+  background: #f5f5f4;
+  color: #111827;
+  border: 1px solid #1f2937;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.28);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 12px;
+  pointer-events: auto;
+}
+
+.basic-ui-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #e5e7eb;
+  border-bottom: 1px solid #9ca3af;
+  cursor: move;
+  user-select: none;
+  font-weight: 700;
+  color: #111827;
+}
+
+.basic-ui-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.basic-ui-body {
+  padding: 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.basic-ui-section {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  padding: 6px 8px;
+}
+
+.basic-ui-section-title {
+  font-size: 11px;
+  color: #1f2937;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.basic-ui-scroll-box {
+  max-height: 190px;
+  overflow-y: auto;
+  border: 1px solid #d1d5db;
+}
+
+.basic-ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  color: #111827;
+}
+
+.basic-ui-table th,
+.basic-ui-table td {
+  border: 1px solid #d1d5db;
+  padding: 3px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.basic-ui-table th {
+  background: #f3f4f6;
+  font-weight: 600;
+  color: #374151;
+}
+
+.basic-ui-kv-row {
+  display: flex;
+  gap: 12px;
+  font-size: 11px;
+  margin-bottom: 4px;
+  color: #1f2937;
+}
+
+.basic-ui-btn {
+  background: #f3f4f6;
+  color: #111827;
+  border: 1px solid #6b7280;
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.basic-ui-btn:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.basic-ui-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

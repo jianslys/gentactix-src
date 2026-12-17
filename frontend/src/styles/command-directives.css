@@ -1,0 +1,302 @@
+/* ==========================================================================
+   GenTactix V2 · 指挥图例转正菜单、作战条令拨片与附属指挥命令表样式（零模糊、零 <select>）
+   ========================================================================== */
+
+.cmd-selection-banner {
+  position: fixed;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: #ede4cf;
+  border: 1.5px solid #594a36;
+  color: #211912;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(14, 18, 24, 0.45);
+}
+
+.cad-directive-menu {
+  position: fixed;
+  z-index: 55;
+  width: 258px;
+  background-color: #ece2cc;
+  background-image: var(--img-paper-cotton);
+  background-size: cover;
+  border: 1.5px solid #4d3e2c;
+  color: #211912;
+  padding: 8px;
+  box-shadow: 0 12px 26px rgba(10, 14, 18, 0.58);
+  pointer-events: auto;
+}
+
+.cad-dir-hdr {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  border-bottom: 2px double rgba(54, 44, 32, 0.52);
+  font-size: 11px;
+}
+
+.cad-dir-close {
+  border: 1px solid rgba(58, 48, 36, 0.45);
+  background: transparent;
+  color: #5c1f1a;
+  cursor: pointer;
+  padding: 0 5px;
+  font-size: 10px;
+}
+
+.cad-dir-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.cad-dir-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 5px 7px;
+  background: rgba(255, 252, 244, 0.45);
+  border: 1px solid rgba(72, 58, 42, 0.42);
+  color: #211912;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cad-dir-item:hover {
+  background: rgba(140, 59, 50, 0.14);
+  border-color: #8c3b32;
+}
+
+.cad-dir-sym {
+  width: 16px;
+  text-align: center;
+  font-weight: 700;
+  color: #8c2b23;
+}
+
+.cad-dir-lbl {
+  flex: 1;
+}
+
+.cad-dir-dest {
+  font-size: 9.5px;
+  color: #5a4c3a;
+  white-space: nowrap;
+}
+
+.cmd-doctrine-pills,
+.aux-unit-pills,
+.pwc-wave-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.doc-pill {
+  border: 1px solid rgba(68, 56, 42, 0.55);
+  background: rgba(255, 250, 238, 0.55);
+  color: #2a2118;
+  font-family: inherit;
+  font-size: 9.5px;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+
+.doc-pill:hover:not(:disabled) {
+  border-color: #8c3b32;
+  color: #7c241d;
+}
+
+.doc-pill.active {
+  background: #2b4459;
+  border-color: #1f3344;
+  color: #f4ebd8;
+}
+
+.doc-pill.roe-fire_at_will {
+  border-color: #8c2b23;
+  color: #7e221b;
+}
+
+.doc-pill.roe-hold_fire {
+  border-color: #36454f;
+  color: #243038;
+}
+
+.doc-pill.warn {
+  border-color: #9b2c24;
+  background: rgba(155, 44, 36, 0.12);
+  color: #7c2018;
+}
+
+.doc-pill:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.aux-ledger-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 4px 2px;
+}
+
+.aux-ledger-hint,
+.promoted-list-hdr {
+  position: relative;
+  font-size: 10.5px;
+  color: #4f4232;
+  border-bottom: 1px solid rgba(58, 48, 36, 0.32);
+  padding-bottom: 4px;
+}
+
+.aux-ledger-empty {
+  font-size: 11px;
+  color: #5b4d3c;
+  padding: 16px 12px;
+  border: 1px solid rgba(72, 58, 42, 0.35);
+  background: rgba(255, 250, 240, 0.35);
+}
+
+.aux-card-list,
+.promoted-wave-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aux-cmd-card,
+.promoted-wave-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  background: rgba(252, 247, 235, 0.62);
+  border: 1px solid rgba(64, 52, 38, 0.52);
+  cursor: pointer;
+}
+
+.aux-cmd-card.highlighted,
+.promoted-wave-card.highlighted {
+  border-color: #d97706;
+  background: rgba(254, 243, 199, 0.55);
+}
+
+.aux-cmd-card.status-revoking,
+.aux-cmd-card.status-revoked {
+  opacity: 0.56;
+}
+
+.aux-card-top,
+.pwc-top-row,
+.pwc-sched-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.aux-card-actions {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.aux-status-badge {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border: 1px solid rgba(64, 52, 38, 0.45);
+}
+
+.aux-status-badge.status-active {
+  border-color: #26543b;
+  color: #1c4730;
+  font-weight: 700;
+}
+
+.aux-status-badge.status-revoking {
+  border-color: #8c2b23;
+  color: #8c2b23;
+}
+
+.aux-sub-lbl {
+  font-size: 10px;
+  color: #4f4232;
+}
+
+.a1-time-input.narrow {
+  width: 48px;
+}
+
+.paper-inline-btn.danger-ink {
+  border-color: #8c2b23;
+  color: #8c2b23;
+}
+
+.cmd-selection-notice {
+  position: fixed;
+  top: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 33;
+  pointer-events: none;
+  padding: 4px 12px;
+  background: #2b221a;
+  border: 1px solid #9b7f55;
+  color: #f3e8d2;
+  font-size: 11px;
+  box-shadow: 0 6px 14px rgba(10, 14, 18, 0.45);
+}
+
+.cad-dir-section {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.cad-dir-sub {
+  font-size: 9.5px;
+  color: #544533;
+}
+
+.cad-dir-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cad-dir-item.current {
+  border-color: #1f4b8f;
+  background: rgba(31, 75, 143, 0.14);
+}
+
+.cad-dir-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 6px;
+  margin-top: 6px;
+  border-top: 1px solid rgba(58, 48, 36, 0.35);
+}

@@ -1,0 +1,442 @@
+/* ==========================================================================
+   GenTactix V2 · R 族实景单兵 / 载具检视卡（双页：透视/线框损管 + 物理容器物品栏）
+   自动适配 field 战地纸面 与 drafting 洁净制图双皮，零圆角、干脆墨线、零毛玻璃。
+   ========================================================================== */
+
+.r-card-win {
+  position: fixed;
+  z-index: 64;
+  width: 472px;
+  max-width: 92vw;
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #ebe2cb;
+  background-image: var(--img-paper-cotton);
+  background-size: cover;
+  color: #211b14;
+  border: 1.5px solid #3c3124;
+  border-radius: 0;
+  box-shadow:
+    2px 3px 0 rgba(16, 12, 8, 0.36),
+    6px 10px 18px rgba(12, 10, 8, 0.44);
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.r-card-win::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--tex-grain);
+  background-size: 256px 256px;
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+  z-index: 0;
+}
+
+:root[data-ui-skin='drafting'] .r-card-win {
+  background-color: #f4eee0;
+  border-color: #2f3a3e;
+  color: #1a2124;
+}
+
+.r-card-win > * {
+  position: relative;
+  z-index: 1;
+}
+
+.r-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(58, 48, 35, 0.12);
+  border-bottom: 2px double rgba(54, 44, 32, 0.52);
+  cursor: grab;
+  user-select: none;
+}
+
+.r-card-header:active {
+  cursor: grabbing;
+}
+
+.r-card-title {
+  font-family: var(--gtx-font-print, 'Huiwen-mincho', 'Noto Serif SC', 'STSong', serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.r-card-hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.r-card-tabs {
+  display: inline-flex;
+  border: 1px solid #594b38;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.r-card-tab {
+  padding: 2px 9px;
+  border: none;
+  border-right: 1px solid #594b38;
+  background: transparent;
+  color: #463a2b;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.r-card-tab:last-child {
+  border-right: none;
+}
+
+.r-card-tab.active {
+  background: #3b3124;
+  color: #f2ead7;
+}
+
+.r-card-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.r-card-close {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #594b38;
+  background: rgba(255, 255, 255, 0.34);
+  color: #2b2319;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.r-card-close:hover {
+  background: #7b2820;
+  border-color: #7b2820;
+  color: #f7efe0;
+}
+
+.r-card-body {
+  padding: 12px 13px;
+  overflow-y: auto;
+}
+
+.r-card-body.low-ifield {
+  filter: grayscale(0.78) opacity(0.88);
+}
+
+/* === 第一页：左图右信息 === */
+.r-page1-grid {
+  display: grid;
+  grid-template-columns: 192px 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+
+.r-page1-grid.vehicle {
+  grid-template-columns: 272px 1fr;
+}
+
+.r-card-win[data-r-kind='vehicle'] {
+  width: 516px;
+}
+
+.r-diagram-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px;
+  border: 1px solid rgba(64, 52, 38, 0.46);
+  background: rgba(250, 245, 232, 0.52);
+  color: #2a241c;
+}
+
+.r-baked-stage {
+  position: relative;
+  width: 100%;
+  margin: auto 0;
+  overflow: hidden;
+}
+
+.r-baked-soldier-stage {
+  aspect-ratio: 3 / 4;
+}
+
+.r-baked-vehicle-stage {
+  aspect-ratio: 2 / 1;
+}
+
+.r-baked-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  pointer-events: none;
+}
+
+.r-baked-base {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.r-diagram-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(64, 52, 38, 0.25);
+  font-size: 9.5px;
+  color: #4c4133;
+}
+
+.r-diagram-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.r-diagram-legend .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(33, 27, 20, 0.55);
+}
+
+.r-diagram-legend .dot.ok { background: rgba(78, 114, 92, 0.72); }
+.r-diagram-legend .dot.warn { background: rgba(182, 138, 62, 0.78); }
+.r-diagram-legend .dot.heavy { background: rgba(174, 86, 56, 0.82); }
+.r-diagram-legend .dot.crit { background: rgba(136, 48, 44, 0.86); }
+
+.r-info-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  border-top: 1px solid rgba(64, 52, 38, 0.36);
+}
+
+.r-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 2px;
+  border-bottom: 1px solid rgba(64, 52, 38, 0.26);
+}
+
+.r-info-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #635542;
+}
+
+.r-info-value {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1f1912;
+  line-height: 1.3;
+}
+
+.r-health-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.r-health-badge.healthy { color: #255a3e; background: rgba(56, 118, 86, 0.14); }
+.r-health-badge.wounded { color: #8c5a0d; background: rgba(196, 138, 34, 0.16); }
+.r-health-badge.severe { color: #9c2b17; background: rgba(196, 78, 42, 0.18); }
+.r-health-badge.dead { color: #5b1818; background: rgba(120, 24, 24, 0.22); }
+
+/* === 第二页：物理容器网格（手持 / 腰挂 / 背包 / 弹药架 / 内部置物架 / 油箱） === */
+.r-inv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.r-inv-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.r-inv-section-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  font-weight: 700;
+  color: #362c20;
+  border-bottom: 1px solid rgba(64, 52, 38, 0.32);
+  padding-bottom: 2px;
+}
+
+.r-inv-section-hdr small {
+  font-size: 10px;
+  font-weight: 400;
+  color: #675946;
+}
+
+.r-hands-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.r-subslot-label {
+  font-size: 10px;
+  color: #5c4e3c;
+  margin-bottom: 3px;
+}
+
+.r-belt-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.r-belt-pouch {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(64, 52, 38, 0.45);
+  background: rgba(246, 240, 224, 0.45);
+}
+
+.r-belt-pouch-title {
+  font-size: 9.5px;
+  color: #615340;
+  text-align: center;
+}
+
+.r-grid-board {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgba(64, 52, 38, 0.5);
+  background: rgba(54, 44, 32, 0.08);
+}
+
+.r-grid-cell {
+  height: 30px;
+  border: 1px solid rgba(74, 62, 46, 0.34);
+  background: rgba(252, 248, 238, 0.55);
+}
+
+.r-grid-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border: 1.2px solid #3c3124;
+  background: #ded2b4;
+  color: #1f1912;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.r-grid-item.kind-weapon { background: #cfc7b4; border-color: #363c3e; }
+.r-grid-item.kind-ammo { background: #dfd0a8; border-color: #6b5222; }
+.r-grid-item.kind-medical { background: #e3cec7; border-color: #7b302a; }
+.r-grid-item.kind-supply { background: #d4dbc9; border-color: #3c5840; }
+.r-grid-item.kind-tool { background: #d2d4d1; border-color: #464c4d; }
+
+.r-grid-item-qty {
+  font-size: 9px;
+  font-weight: 400;
+  color: #534636;
+}
+
+/* 油箱容量条 */
+.r-fuel-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid rgba(64, 52, 38, 0.45);
+  background: rgba(250, 245, 232, 0.48);
+}
+
+.r-fuel-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2c2419;
+}
+
+.r-fuel-track {
+  height: 12px;
+  border: 1px solid #4d3f2e;
+  background: rgba(54, 44, 32, 0.14);
+}
+
+.r-fuel-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #4c6b53 0,
+    #4c6b53 10px,
+    #3f5b46 10px,
+    #3f5b46 12px
+  );
+}
+
+.r-fuel-fill.low {
+  background: repeating-linear-gradient(
+    90deg,
+    #b55a2a 0,
+    #b55a2a 10px,
+    #93441b 10px,
+    #93441b 12px
+  );
+}
+
+.r-locked-notice {
+  padding: 12px 10px;
+  border: 1px dashed #8a2c22;
+  background: rgba(138, 44, 34, 0.08);
+  color: #6b1d16;
+  font-size: 11.5px;
+  line-height: 1.5;
+}

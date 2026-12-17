@@ -1,0 +1,452 @@
+/* 纸面统一墨水风按钮 */
+.paper-inline-btn {
+  background: transparent;
+  border: 1px solid rgba(68, 56, 42, 0.62);
+  color: #29221a;
+  font-family: 'SimSun', 'NSimSun', serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 3px 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.paper-inline-btn:hover {
+  background: rgba(140, 59, 50, 0.12);
+  border-color: #8c3b32;
+  color: #7c241d;
+}
+
+.paper-inline-btn.mini {
+  padding: 1px 5px;
+  font-size: 9px;
+}
+
+.desk-slip-chip.active {
+  background: #8c3b32;
+  color: #f6efe0;
+  border-color: #c26a5e;
+}
+
+.desk-slip-paper {
+  width: 100%;
+  background: url('/assets/ui/order_slip_bg.png') no-repeat center / 100% 100%;
+  padding: 20px 22px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: 'SimSun', 'NSimSun', 'Courier New', serif;
+  color: #241f18;
+}
+
+.desk-slip-hdr {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9px;
+  line-height: 1.4;
+  mix-blend-mode: multiply;
+}
+
+.desk-slip-hdr-right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.desk-slip-formno {
+  font-weight: 700;
+}
+
+.desk-slip-tag {
+  color: #8c3b32;
+  font-weight: 800;
+}
+
+.desk-slip-crest {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.desk-slip-title-block {
+  text-align: center;
+  border-top: 1px solid rgba(64, 54, 42, 0.45);
+  border-bottom: 1.5px double rgba(64, 54, 42, 0.55);
+  padding: 5px 0;
+  mix-blend-mode: multiply;
+}
+
+.desk-slip-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.desk-slip-sub {
+  font-size: 9px;
+  color: rgba(58, 49, 38, 0.78);
+  margin-top: 2px;
+}
+
+.desk-slip-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  mix-blend-mode: multiply;
+}
+
+.desk-slip-field-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.desk-slip-field-label {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.desk-slip-body-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+  mix-blend-mode: multiply;
+}
+
+.desk-slip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(64, 54, 42, 0.35);
+  mix-blend-mode: multiply;
+}
+
+.desk-ink-btn {
+  background: transparent;
+  border: 1px solid rgba(58, 49, 38, 0.62);
+  color: #241f18;
+  font-family: 'SimSun', 'NSimSun', serif;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.desk-ink-btn.primary {
+  border-color: #8c3b32;
+  color: #8c3b32;
+}
+
+.desk-ink-btn.danger {
+  border-style: solid;
+  border-color: rgba(140, 59, 50, 0.72);
+  color: #7c241d;
+}
+
+.desk-ink-btn:hover {
+  background: rgba(140, 59, 50, 0.12);
+}
+
+/* ==========================================================================
+   第二批规范：白色方框占位组件 + 悬停半抽指挥书签 + 右侧收起板边 + 独立桌面滞留层
+   ========================================================================== */
+.placeholder-white-box {
+  background: #ffffff;
+  color: #1f1b16;
+  border: 1.5px solid #2b2620;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  font-family: 'SimSun', 'NSimSun', monospace;
+}
+
+/* 屏幕右侧收起态手写板板边锚点 (O1.ANCHOR · 白色方框占位) */
+.clipboard-edge-anchor {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 22;
+  pointer-events: auto;
+  width: 26px;
+  min-height: 150px;
+  padding: 8px 3px;
+  border-right: none;
+  border-radius: 3px 0 0 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  writing-mode: vertical-rl;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.25, 0.9, 0.35, 1);
+}
+
+.clipboard-edge-anchor:hover {
+  transform: translate(-3px, -50%);
+}
+
+.anchor-pending-hint {
+  writing-mode: horizontal-tb;
+  position: absolute;
+  left: -18px;
+  top: 10px;
+  padding: 1px 4px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #8c3b32;
+  border-color: #8c3b32;
+}
+
+/* 左侧常驻指挥命令书签 (O1.CMD · 方案 A 去回形针白框占位，悬停抽半截、点击锁定全抽) */
+.clipboard-cmd-bookmark {
+  position: absolute;
+  left: 4px;
+  top: 236px;
+  z-index: 2;
+  transform: translateX(0);
+  transition: transform 0.12s cubic-bezier(0.25, 0.9, 0.35, 1), z-index 0s;
+}
+
+.clipboard-cmd-bookmark.cmd-peek {
+  z-index: 12;
+  transform: translateX(-88px);
+}
+
+.clipboard-cmd-bookmark.cmd-locked {
+  z-index: 16;
+  transform: translateX(-234px);
+}
+
+.cmd-bookmark-card {
+  position: relative;
+  width: 256px;
+  min-height: 124px;
+  margin-left: -24px;
+  padding: 12px 10px 10px 38px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.cmd-red-stripe {
+  position: absolute;
+  left: 24px;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #8c3b32;
+}
+
+.cmd-edge-tab {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #8c3b32;
+  letter-spacing: 1px;
+  pointer-events: auto;
+}
+
+.cmd-bookmark-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.cmd-lock-hint {
+  margin-top: 4px;
+  font-size: 8.5px;
+  color: #7c241d;
+  font-weight: 700;
+}
+
+.tab-pending-hint {
+  position: absolute;
+  right: -10px;
+  top: -8px;
+  writing-mode: horizontal-tb;
+  padding: 0 4px;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #8c3b32;
+  border-color: #8c3b32;
+  transform: rotate(6deg);
+}
+
+/* 第 1 页收纳态微标 & 通用快捷撕纸本白框 (O1.P1.TEAR_PAD) */
+.p1-empty-hint {
+  font-size: 9.5px;
+  color: rgba(58, 49, 38, 0.65);
+  padding: 8px 4px;
+}
+
+.stagger-bound {
+  font-style: normal;
+  font-size: 9px;
+  color: #5b4d3c;
+  font-weight: 600;
+}
+
+.stagger-badge {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.stagger-badge.pending {
+  color: #8c3b32;
+}
+
+.stagger-badge.signed {
+  color: #2f5a38;
+}
+
+.p1-tear-pad {
+  padding: 4px 8px;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-top: 2px dashed #4d4336;
+  mix-blend-mode: normal;
+}
+
+.p1-tear-pad:hover {
+  transform: translateY(-1px);
+  border-color: #8c3b32;
+  color: #8c3b32;
+}
+
+/* 详细页左上角折角返回标记 */
+.corner-back-fold {
+  background: #ece5d4;
+  border: 1px solid #6b5b44;
+  color: #5c1f1a;
+  font-family: 'SimSun', 'NSimSun', serif;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.corner-back-fold:hover {
+  transform: translate(-2px, -2px);
+  border-color: #8c3b32;
+}
+
+/* ==========================================================================
+   2. O 族 & O1A：橄榄褐磕边硬纸夹板 + 独立氧化铁夹 + 账簿纸 + 红带书签 + 真皮双折钱包
+   ========================================================================== */
+.clipboard-textured-board {
+  background-color: transparent;
+  background-image:
+    var(--ao-wood-vignette),
+    var(--img-o1-board);
+  background-size: 100% 100%, 100% 100%;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 14px 26px rgba(var(--ao-deep-rgb), 0.7))
+    drop-shadow(0 3px 6px rgba(var(--ao-contact-rgb), 0.54));
+}
+
+/* 顶部居中独立氧化点蚀冷钢夹头（悬压在纸面上沿 + 向下投射接触 AO） */
+.o1-clamp-fixture {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 124px;
+  height: 86px;
+  z-index: 6;
+  pointer-events: none;
+  background-image: var(--img-o1-clamp);
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: contain;
+  filter: drop-shadow(0 6px 8px rgba(var(--ao-deep-rgb), 0.66))
+    drop-shadow(0 2px 2px rgba(var(--ao-contact-rgb), 0.75));
+}
+
+.clipboard-clipped-sheet {
+  position: relative;
+  background-color: transparent;
+  background-image:
+    linear-gradient(180deg, rgba(var(--ao-deep-rgb), 0.28) 0px, rgba(var(--ao-deep-rgb), 0.0) 20px),
+    var(--ao-paper-lamp),
+    var(--img-o1-roster);
+  background-size: 100% 100%, 100% 100%, 100% 100%;
+  background-position: top, center, center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 4px 8px rgba(var(--ao-deep-rgb), 0.46))
+    drop-shadow(0 1px 2px rgba(var(--ao-contact-rgb), 0.54));
+}
+
+.clipboard-edge-anchor {
+  background-color: #504735;
+  background-image:
+    linear-gradient(90deg, rgba(255, 240, 214, 0.12) 0%, rgba(16, 20, 26, 0.36) 100%),
+    var(--tex-leather);
+  background-size: 100% 100%, 256px 256px;
+  border-color: rgba(28, 20, 14, 0.88);
+  color: #f0e6d2;
+  text-shadow: 0 1px 2px rgba(10, 8, 6, 0.86);
+  box-shadow: -4px 4px 14px rgba(var(--ao-deep-rgb), 0.58);
+}
+
+.cmd-bookmark-card {
+  background-color: transparent;
+  background-image:
+    var(--ao-paper-lamp),
+    var(--img-o1-bookmark);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  border: none;
+  box-shadow: none;
+  padding: 12px 12px 10px 44px;
+  filter: drop-shadow(-4px 6px 12px rgba(var(--ao-deep-rgb), 0.56))
+    drop-shadow(-1px 2px 2px rgba(var(--ao-contact-rgb), 0.58));
+}
+
+.cmd-red-stripe {
+  opacity: 0;
+}
+
+.cmd-edge-tab {
+  left: 6px;
+  color: #f2e8d4;
+  text-shadow: 0 1px 2px rgba(58, 16, 12, 0.92);
+}
+
+.p1-tear-pad {
+  background-color: transparent;
+  background-image: var(--img-paper-tear);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border: none;
+  padding: 8px 10px 5px 10px;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 4px rgba(var(--ao-deep-rgb), 0.44));
+}

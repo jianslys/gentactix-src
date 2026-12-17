@@ -1,0 +1,339 @@
+/* 盘查强制半透明暗幕：拦截底层战区地图一切交互，层级低于 F1 木板 (19) / W1 (20) / 手写板 O1 (24+) / Q 面板 (30) / 桌面层 (40) */
+.q-confrontation-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  background: rgba(12, 14, 17, 0.58);
+  pointer-events: auto;
+}
+
+/* 左侧初始：Q1 盘查文书清单 / Q2 物资需求单（白框占位 · 支持按住顶栏拖动让位） */
+.q-checklist-panel {
+  position: fixed;
+  left: 24px;
+  top: 60px;
+  width: 432px;
+  max-height: calc(100vh - 80px);
+  z-index: 30;
+  pointer-events: auto;
+  padding: 14px 16px;
+  border-radius: 0;
+  background: #ede5cf;
+  border: 2px solid #2b241c;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: visible;
+  box-shadow:
+    3px 4px 0 rgba(16, 12, 8, 0.45),
+    8px 12px 18px rgba(0, 0, 0, 0.46);
+}
+
+.q-checklist-panel.dragging {
+  box-shadow:
+    5px 7px 0 rgba(16, 12, 8, 0.36),
+    12px 16px 24px rgba(0, 0, 0, 0.56);
+}
+
+.q-checklist-panel.mode-q2 {
+  background: #eae0c9;
+  border-color: #462a52;
+}
+
+.q-checklist-hdr {
+  border-bottom: 2px double #2b3036;
+  padding-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: grab;
+  user-select: none;
+}
+
+.q-checklist-panel.dragging .q-checklist-hdr {
+  cursor: grabbing;
+}
+
+.q-checklist-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.q-checklist-sub {
+  font-size: 9.5px;
+  color: #474d54;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.q-slots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.q-slot-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(43, 48, 54, 0.28);
+}
+
+.q-slot-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+}
+
+.q-qty-pill {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid #5a3269;
+  color: #5a3269;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.q-slot-req {
+  font-size: 9.5px;
+  color: #4b5056;
+}
+
+/* 铅印盘查核验档位框（清晰实线单格） */
+.q-drop-slot {
+  position: relative;
+  min-height: 62px;
+  padding: 6px 8px;
+  border: 1.2px solid rgba(58, 64, 72, 0.56);
+  background: rgba(249, 244, 232, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.q-drop-slot.has-slip {
+  border-style: solid;
+  background: #fcfaf4;
+}
+
+.q-slot-id-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #5a6068;
+}
+
+.q-slot-empty-guide {
+  font-size: 9.5px;
+  color: #7c828a;
+  text-align: center;
+  padding: 4px 0;
+}
+
+.q-slotted-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid #524739;
+  background: #efe8d8;
+  font-size: 10px;
+}
+
+.q-slotted-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.q-slotted-status {
+  font-size: 9px;
+  color: #5b4d3c;
+}
+
+/* 红蓝铅笔批注印记 */
+.q-pencil-mark {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 1px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  border: 1.5px solid currentColor;
+  transform: rotate(-4deg);
+  background: #f4ecda;
+}
+
+.q-pencil-mark.mark-fail {
+  color: #a61e1e;
+}
+
+.q-pencil-mark.mark-ok {
+  color: #1f5c34;
+}
+
+.q-sign-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 2px solid #23272c;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.q-sign-hint {
+  font-size: 9.5px;
+  color: #3a4048;
+}
+
+.q-sign-btn {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #1b2a4a;
+  border-color: #1b2a4a;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.q-sign-btn:hover:not(:disabled) {
+  background: #edf1f7;
+}
+
+.q-sign-btn.signed {
+  background: #e5e8ec;
+  color: #4f555d;
+  cursor: default;
+}
+
+/* 签字结案后拍到中央的“单向措施回执”（z=100 压在一切界面之上，无玩家签字线） */
+.q-measure-receipt {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-1deg);
+  width: 380px;
+  z-index: 100;
+  pointer-events: auto;
+  padding: 20px 18px 16px 18px;
+  background: #f9efef;
+  border: 2px solid #2b2020;
+  border-left: 8px solid #8c2620;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
+}
+
+.q-receipt-clip {
+  top: -14px;
+  left: 14px;
+}
+
+.q-receipt-hdr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #7c1f19;
+  border-bottom: 1.5px double #6a2a26;
+  padding-bottom: 6px;
+}
+
+.q-receipt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #201a1a;
+}
+
+.q-receipt-measure {
+  font-weight: 800;
+  color: #8c2620;
+  padding: 4px 6px;
+  border: 1.4px solid rgba(140, 38, 32, 0.72);
+  background: rgba(140, 38, 32, 0.06);
+}
+
+.q-receipt-note {
+  margin: 2px 0 0 0;
+  font-size: 9.5px;
+  color: #4b3f3f;
+}
+
+.q-receipt-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.m1-pen-tray,
+.p1-plaque-rack {
+  padding: 6px 8px;
+  border-radius: 2px;
+}
+
+.p1-plaque-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.p1-unit-plaque {
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.12s ease;
+}
+
+.p1-unit-plaque.active {
+  transform: translateX(6px);
+  border-color: #8c2620;
+  background: #fbf3e4;
+}
+
+.p1-plaque-role {
+  margin-left: auto;
+  font-size: 8.5px;
+  color: #5b5040;
+}
+
+.p1-drag-ghost {
+  position: fixed;
+  z-index: 120;
+  pointer-events: none;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* P1 单位名牌架适配粗织装帧麻布底 */
+.p1-plaque-rack {
+  background-color: #d6cec0;
+  background-image: var(--tex-cloth);
+  background-size: 256px 256px;
+  border-color: #483c2e;
+  box-shadow: 2px 3px 0 rgba(16, 12, 8, 0.36);
+}
+
+.p1-unit-plaque {
+  background: #ece6d8;
+  border-color: #5b4d3c;
+}

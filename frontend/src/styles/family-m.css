@@ -1,0 +1,408 @@
+/* ==========================================================================
+   M 族 CAD 绘图系统：纯净 M1 五色笔 / 常驻复古画图说明 M.GUIDE / M.MENU 模式菜单 / M3 橡皮 / 固定角落 M.CMD.TIME
+   低配友好：严禁使用重度 backdrop-filter: blur。
+   ========================================================================== */
+.tactical-left-desk {
+  position: fixed;
+  left: 10px;
+  top: 52px;
+  z-index: 16;
+  pointer-events: auto;
+  width: 176px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tactical-box-hdr {
+  font-size: 9.5px;
+  font-weight: 800;
+  border-bottom: 1px solid rgba(48, 42, 34, 0.42);
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* M1：五槽冷钢笔托与纯净五色铅笔（移除遮挡笔身的文字标签） */
+.m1-pen-tray {
+  border: 1px solid #262c30;
+  background-color: #3f484d;
+  background-image: var(--tex-steel);
+  background-size: 256px 256px;
+  padding: 6px 6px 8px 6px;
+  border-radius: 3px;
+  box-shadow: 0 6px 14px rgba(var(--ao-deep-rgb), 0.54);
+}
+
+.m1-pen-tray .tactical-box-hdr {
+  color: #ece4d2;
+  border-bottom-color: rgba(182, 162, 118, 0.42);
+  text-shadow: 0 1px 2px rgba(10, 12, 16, 0.85);
+}
+
+.m1-pen-list {
+  display: flex;
+  flex-direction: column;
+  background-image: var(--img-m1-tray);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  padding: 7px 9px;
+  gap: 4px;
+  border-radius: 2px;
+  filter: drop-shadow(0 2px 5px rgba(var(--ao-deep-rgb), 0.48));
+}
+
+.m1-pen-btn {
+  position: relative;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: transform 0.12s ease;
+}
+
+.m1-pen-btn:hover {
+  transform: translateX(5px);
+}
+
+.m1-pen-btn.active {
+  transform: translateX(14px);
+}
+
+.m1-pencil-sprite {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 17px;
+  object-fit: contain;
+  object-position: left center;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(var(--ao-deep-rgb), 0.62));
+}
+
+.m1-pen-btn.active .m1-pencil-sprite {
+  filter:
+    drop-shadow(0 4px 6px rgba(var(--ao-deep-rgb), 0.82))
+    drop-shadow(0 0 2px rgba(244, 210, 130, 0.85))
+    brightness(1.08);
+}
+
+/* M3：橡皮（单击或按住拖擦未锁定草稿） */
+.m3-eraser-btn {
+  padding: 6px 8px;
+  min-height: 44px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  background-color: transparent;
+  background-image: var(--img-m3-eraser);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  color: #241d15;
+  text-shadow: 0 1px 0 rgba(255, 250, 238, 0.68);
+  filter: drop-shadow(0 4px 8px rgba(var(--ao-deep-rgb), 0.56));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.m3-eraser-btn:hover {
+  transform: translateX(4px);
+}
+
+.m3-eraser-btn.active {
+  color: #8c2620;
+  transform: translateX(10px);
+  filter: drop-shadow(0 6px 12px rgba(var(--ao-deep-rgb), 0.72)) contrast(1.06);
+}
+
+/* M.GUIDE：紧贴顶边与 M 坞右侧的紧凑标图说明条，不遮挡战区主体 */
+.m-drawing-guide {
+  position: fixed;
+  left: 196px;
+  top: 52px;
+  z-index: 17;
+  pointer-events: auto;
+  width: auto;
+  max-width: 448px;
+  padding: 5px 9px 6px 9px;
+  background-color: #f3ecdc;
+  border: 1.5px solid #4c4030;
+  border-radius: 2px;
+  color: #241e16;
+  font-family: 'SimSun', Consolas, monospace;
+  box-shadow: 0 4px 10px rgba(var(--ao-deep-rgb), 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.m-guide-hdr {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  border-bottom: 1px solid rgba(76, 64, 48, 0.48);
+  padding-bottom: 3px;
+}
+
+.m-guide-state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #7d251f;
+}
+
+.m-guide-swatch {
+  width: 9px;
+  height: 9px;
+  border: 1px solid #3a3228;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.m-guide-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.m-guide-chip {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  background: #eae0ca;
+  border: 1px solid rgba(76, 64, 48, 0.52);
+  border-radius: 2px;
+  color: #2a2319;
+}
+
+.m-guide-cheatsheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 7px;
+  font-size: 8.5px;
+  line-height: 1.35;
+  color: #4d4131;
+}
+
+/* M.MENU：Shift+A 呼出的点/线/面 CAD 绘图模式菜单 */
+.cad-mode-menu {
+  position: fixed;
+  z-index: 36;
+  pointer-events: auto;
+  width: 296px;
+  padding: 8px 10px;
+  background-color: #f6f0e2;
+  border: 1.5px solid #413628;
+  border-radius: 3px;
+  color: #221c14;
+  font-family: 'SimSun', Consolas, monospace;
+  box-shadow: 0 8px 18px rgba(var(--ao-deep-rgb), 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: cadMenuPop 100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cadMenuPop {
+  0% {
+    transform: translateY(-4px) scale(0.985);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.cad-mode-menu-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  border-bottom: 1px solid rgba(65, 54, 40, 0.45);
+  padding-bottom: 4px;
+}
+
+.cad-mode-menu-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cad-menu-pen-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #3a3228;
+  display: inline-block;
+}
+
+.cad-mode-menu-dash {
+  font-size: 9px;
+  font-weight: 700;
+  color: #6b5a42;
+}
+
+.cad-mode-menu-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cad-mode-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cad-mode-group-hdr {
+  font-size: 9px;
+  font-weight: 800;
+  color: #6b563c;
+  letter-spacing: 0.08em;
+}
+
+.cad-mode-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cad-mode-item {
+  width: 100%;
+  text-align: left;
+  padding: 4px 7px;
+  background: #fbf7ed;
+  border: 1px solid rgba(76, 64, 48, 0.45);
+  border-radius: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: #241e16;
+  font-family: inherit;
+}
+
+.cad-mode-item:hover {
+  background: #f2e8d2;
+  border-color: #7d251f;
+}
+
+.cad-mode-item.active {
+  background: #f9ebe6;
+  border-color: #8c2620;
+  color: #8c2620;
+}
+
+.cad-mode-item-name {
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cad-mode-item-hint {
+  font-size: 8.5px;
+  color: #5c4e3b;
+  text-align: right;
+}
+
+.cad-mode-menu-foot {
+  border-top: 1px solid rgba(76, 64, 48, 0.36);
+  padding-top: 4px;
+  font-size: 8.5px;
+  color: #5c4e3b;
+  text-align: center;
+}
+
+/* M.CMD.TIME：固定右上角停靠的单条指令起止时间设定卡 */
+.cmd-time-card {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  z-index: 35;
+  pointer-events: auto;
+  width: 244px;
+  padding: 0 12px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: none;
+  background-color: transparent;
+  background-image:
+    var(--ao-paper-lamp),
+    var(--img-m-time-card);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 10px 22px rgba(var(--ao-deep-rgb), 0.62));
+}
+
+.cmd-time-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  padding: 5px 2px 6px 2px;
+  margin-bottom: 2px;
+  border-bottom: none;
+  color: #ece5d4;
+  text-shadow: 0 1px 1px rgba(10, 14, 18, 0.78);
+}
+
+.cmd-time-hdr .paper-inline-btn {
+  color: #ece5d4;
+  border-color: #8f8470;
+  background: #1d2428;
+}
+
+.cmd-time-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: #4b4133;
+}
+
+.cmd-locked-pill {
+  border: 1px solid #8c2620;
+  color: #8c2620;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 4px;
+}
+
+.cmd-time-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cmd-time-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+}
+
+.cmd-time-note {
+  font-size: 8.5px;
+  color: #5b5040;
+}

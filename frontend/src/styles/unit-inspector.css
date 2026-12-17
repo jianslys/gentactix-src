@@ -1,0 +1,255 @@
+.unit-card-modal {
+  width: 540px;
+  max-width: 92vw;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   4174 DESIGN STUDY / 01 · 左侧单位检视栏 (W3) + 副地图印刷边饰 + 纸张展开折痕动画
+   ========================================================================== */
+.inspector-body-root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspector-heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #3d484c;
+}
+
+.inspector-eyebrow {
+  font: 9px var(--gtx-font-mono, Consolas, monospace);
+  letter-spacing: 2px;
+  color: #98a6a7;
+}
+
+.inspector-callsign {
+  font: 9px var(--gtx-font-mono, Consolas, monospace);
+  color: #91a5aa;
+  letter-spacing: 1px;
+}
+
+.inspector-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid #3d484c;
+}
+
+.inspector-card {
+  padding: 12px 6px;
+  border-bottom: 1px solid #3d484c;
+}
+
+.inspector-top-card {
+  padding-top: 10px;
+}
+
+.inspector-unit-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.inspector-app6-box {
+  position: relative;
+  width: 48px;
+  height: 32px;
+  border: 1.5px solid #c2d4d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.inspector-app6-echelon {
+  position: absolute;
+  top: -11px;
+  font: bold 9px var(--gtx-font-mono, Consolas, monospace);
+  color: #d6d9d4;
+}
+
+.inspector-unit-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.inspector-unit-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #e0e3d8;
+  letter-spacing: 0.6px;
+}
+
+.inspector-unit-code {
+  font: 9px var(--gtx-font-mono, Consolas, monospace);
+  color: #91a5aa;
+  letter-spacing: 1.2px;
+}
+
+.inspector-status-tag {
+  font-size: 10px;
+  color: #b7c8ad;
+  border: 1px solid #56695e;
+  padding: 3px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inspector-status-tag i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  background: #a2b89b;
+}
+
+.inspector-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #b3bfba;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.inspector-section-title small {
+  font: 8px var(--gtx-font-mono, Consolas, monospace);
+  letter-spacing: 1px;
+  color: #778e91;
+}
+
+.inspector-strength {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.inspector-strength b {
+  font: 28px/1 var(--gtx-font-mono, Consolas, monospace);
+  color: #e0e3d8;
+  letter-spacing: -1px;
+}
+
+.inspector-strength span {
+  font: 12px var(--gtx-font-mono, Consolas, monospace);
+  color: #879896;
+}
+
+.inspector-strength label {
+  margin-left: auto;
+  font-size: 10px;
+  color: #95a39e;
+}
+
+.inspector-metric {
+  margin-top: 9px;
+}
+
+.inspector-metric-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #a3b0ab;
+  margin-bottom: 5px;
+}
+
+.inspector-metric-head b {
+  font: 10px var(--gtx-font-mono, Consolas, monospace);
+  color: #c2cbbd;
+  font-weight: 500;
+}
+
+.inspector-metric-track {
+  height: 4px;
+  background: repeating-linear-gradient(
+    90deg,
+    #42524f 0,
+    #42524f calc(10% - 3px),
+    transparent calc(10% - 3px),
+    transparent 10%
+  );
+}
+
+.inspector-metric-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #a8b3a0 0,
+    #a8b3a0 18px,
+    transparent 18px,
+    transparent 21px
+  );
+}
+
+.inspector-metric.amber .inspector-metric-fill {
+  background: repeating-linear-gradient(
+    90deg,
+    #bea574 0,
+    #bea574 18px,
+    transparent 18px,
+    transparent 21px
+  );
+}
+
+.inspector-data-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+}
+
+.inspector-datum label {
+  display: block;
+  font-size: 9px;
+  color: #8b9c98;
+  margin-bottom: 4px;
+}
+
+.inspector-datum b {
+  font-size: 11px;
+  font-weight: 400;
+  color: #d1d7cb;
+  font-family: var(--gtx-font-mono, Consolas, monospace);
+}
+
+.inspector-order-card {
+  position: relative;
+  padding-left: 14px;
+  border-left: 1px solid #667b7d;
+}
+
+.inspector-order-card::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 3px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #c5b57f;
+  background: var(--gtx-bg-panel, #242e32);
+}
+
+.inspector-order-kind {
+  font-size: 12px;
+  color: #ddd6bc;
+}
+
+.inspector-order-card p {
+  font-size: 10px;
+  color: #8fa2a0;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}

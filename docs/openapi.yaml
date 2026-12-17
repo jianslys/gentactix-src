@@ -1,0 +1,2113 @@
+openapi: 3.1.0
+info:
+  title: GenTactix V2 Unified Engine & Frontend Contract
+  version: 2.3.0
+  summary: Authoritative HTTP/JSON + Binary Terrain API for GenTactix V2.3 (all 23 endpoints + 29 TacticalCommands fully implemented)
+  description: |
+    Unified machine-readable API contract between the Rust/Axum `gentactix-server` authoritative
+    platoon-tactical engine (`8.0m` canonical grid cell, `16s` deterministic tick cadence) and
+    the web frontend.
+
+    - All 23 operations are `x-status: implemented` in `gentactix-server` (`v2.3.0`) with authoritative
+      persistence in `WorldState`, deterministic `authoritative_sha256` coverage, and lossless
+      `/api/world/save` & `/api/world/load` roundtrips.
+servers:
+  - url: http://127.0.0.1:8767
+    description: Local GenTactix V2 Axum simulation server
+tags:
+  - name: System
+    description: Health and engine capability introspection
+  - name: World
+    description: World creation, scenario loading, and authoritative save/load snapshots
+  - name: Ruleset & Metadata
+    description: Simulation ruleset toggles, schema discovery, and equipment catalog
+  - name: Command
+    description: Authoritative tactical command submission (29 TacticalCommand variants)
+  - name: State & Fields
+    description: Fog-of-war filtered state, per-unit detail, binary terrain, and I/G/L tactical fields
+  - name: Preview Queries
+    description: Strictly read-only path, LOS, fire-arc, and engineer-work previews
+  - name: Clock
+    description: Deterministic multi-tick simulation advancement and TimeMachine playback output
+  - name: Tactical Plan (Draft v2.1)
+    description: Implemented v2.3 M-family CAD drawing persistence, G-field compiler, A1 wave signature dispatch, and aux command ledger
+  - name: Slips & Decrees (Draft v2.1)
+    description: Implemented v2.3 O1/O1A/F1 field slip circulation and F1.Z1 dynamic wartime decree revisions
+  - name: Confrontation (Draft v2.1)
+    description: Implemented v2.3 Q1/Q2 checkpoint inspection confrontation settlement, unilateral measures, and legitimacy scoring
+
+paths:
+  /health:
+    get:
+      x-status: implemented
+      tags: [System]
+      operationId: getHealth
+      summary: Server liveness check and canonical grid/tick constants
+      responses:
+        '200':
+          description: Server healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, cell_m, tick_s]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  version:
+                    type: string
+                    example: 2.0.0
+                  cell_m:
+                    type: number
+                    format: float
+                    example: 8.0
+                  tick_s:
+                    type: integer
+                    format: uint64
+                    example: 16
+
+  /api/world/create:
+    post:
+      x-status: implemented
+      tags: [World]
+      operationId: createBlankWorld
+      summary: Initialize a blank flat terrain world
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rows, cols]
+              properties:
+                rows:
+                  type: integer
+                  minimum: 1
+                  maximum: 4096
+                cols:
+                  type: integer
+                  minimum: 1
+                  maximum: 4096
+                base_elevation_m:
+                  type: number
+                  format: float
+                  default: 0.0
+                ruleset:
+                  $ref: '#/components/schemas/SimRuleset'
+      responses:
+        '200':
+          description: Blank world created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, rows, cols, cell_m, authoritative_sha256]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  rows:
+                    type: integer
+                  cols:
+                    type: integer
+                  cell_m:
+                    type: number
+                    format: float
+                  authoritative_sha256:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/world/scenario:
+    post:
+      x-status: implemented
+      tags: [World]
+      operationId: loadScenario
+      summary: Build and activate a world from a full ScenarioSpec
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScenarioSpec'
+      responses:
+        '200':
+          description: Scenario loaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, name, units, platoons, authoritative_sha256]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  name:
+                    type: string
+                  units:
+                    type: integer
+                  platoons:
+                    type: integer
+                  authoritative_sha256:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/world/save:
+    get:
+      x-status: implemented
+      tags: [World]
+      operationId: saveWorldSnapshot
+      summary: Export the authoritative WorldState as a deterministic JSON snapshot
+      responses:
+        '200':
+          description: Serialized authoritative WorldState JSON
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorldSaveSnapshot'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/world/load:
+    post:
+      x-status: implemented
+      tags: [World]
+      operationId: loadWorldSnapshot
+      summary: Restore WorldState from a serialized JSON snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorldSaveSnapshot'
+      responses:
+        '200':
+          description: Snapshot restored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, tick, authoritative_sha256]
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  tick:
+                    type: integer
+                    format: uint64
+                  authoritative_sha256:
+                    type: string
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/ruleset:
+    get:
+      x-status: implemented
+      tags: [Ruleset & Metadata]
+      operationId: getRuleset
+      summary: Read active SimRuleset toggles
+      responses:
+        '200':
+          description: Active ruleset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimRuleset'
+    put:
+      x-status: implemented
+      tags: [Ruleset & Metadata]
+      operationId: putRuleset
+      summary: Replace active SimRuleset via TacticalCommand::SetRuleset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SimRuleset'
+      responses:
+        '200':
+          description: CommandOutcome of ruleset update
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandOutcome'
+
+  /api/schema:
+    get:
+      x-status: implemented
+      tags: [Ruleset & Metadata]
+      operationId: getEngineSchema
+      summary: Discover engine version, supported command kinds, ruleset presets, and endpoints
+      responses:
+        '200':
+          description: Engine capability manifest
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [engine, version, cell_m, tick_s, command_kinds, ruleset_presets, endpoints]
+                properties:
+                  engine:
+                    type: string
+                    example: gentactix-v2-pure-platoon
+                  version:
+                    type: string
+                    example: 2.0.0
+                  cell_m:
+                    type: number
+                    format: float
+                  tick_s:
+                    type: integer
+                    format: uint64
+                  command_kinds:
+                    type: array
+                    items:
+                      type: string
+                  ruleset_presets:
+                    type: object
+                    required: [hardcore_platoon, tactical_standard, arcade_sandbox]
+                    properties:
+                      hardcore_platoon:
+                        $ref: '#/components/schemas/SimRuleset'
+                      tactical_standard:
+                        $ref: '#/components/schemas/SimRuleset'
+                      arcade_sandbox:
+                        $ref: '#/components/schemas/SimRuleset'
+                  endpoints:
+                    type: array
+                    items:
+                      type: string
+
+  /api/catalog:
+    get:
+      x-status: implemented
+      tags: [Ruleset & Metadata]
+      operationId: getItemCatalog
+      summary: Retrieve embedded weapon, ammunition, fuze, and mount item catalog
+      responses:
+        '200':
+          description: Embedded catalog items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, schema, count, items]
+                properties:
+                  version:
+                    type: string
+                  schema:
+                    type: string
+                  count:
+                    type: integer
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+
+  /api/command:
+    post:
+      x-status: implemented
+      tags: [Command]
+      operationId: postTacticalCommand
+      summary: Submit one of 18 TacticalCommand variants with optional intra-tick second stamp
+      description: |
+        Accepts any tagged `TacticalCommand` object plus an optional top-level `cmd_sec_in_tick`
+        field (`1..=16`, default `1`) stripped by the server prior to `TacticalCommand`
+        deserialization and passed to `PureEngine::submit_command(cmd, sec)`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandSubmissionRequest'
+      responses:
+        '200':
+          description: Command accepted, deferred into StepCache, or rejected with domain code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandOutcome'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/state:
+    get:
+      x-status: implemented
+      tags: [State & Fields]
+      operationId: getObservedState
+      summary: Read fog-of-war filtered ObservedStateView for the specified team
+      parameters:
+        - $ref: '#/components/parameters/TeamQueryParam'
+      responses:
+        '200':
+          description: Observed state snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservedStateView'
+
+  /api/units/{id}:
+    get:
+      x-status: implemented
+      tags: [State & Fields]
+      operationId: getUnitDetail
+      summary: Read detailed VisibleUnitView including per-soldier or vehicle damage records
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: uint32
+          description: Numeric UnitId
+        - $ref: '#/components/parameters/TeamQueryParam'
+      responses:
+        '200':
+          description: Unit detail visible to observer team (includes `soldiers` or `vehicle_damage` when visible)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisibleUnitView'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /api/terrain.bin:
+    get:
+      x-status: implemented
+      tags: [State & Fields]
+      operationId: getTerrainBinary
+      summary: Stream packed binary terrain grid (GTXV2TER 24-byte header + N*7 bytes payload)
+      description: |
+        Little-endian binary layout (`24 + rows * cols * 7` bytes):
+        - Bytes `0..8`: ASCII magic `GTXV2TER`
+        - Bytes `8..12`: `u32` format version (`1`)
+        - Bytes `12..16`: `u32` `rows`
+        - Bytes `16..20`: `u32` `cols`
+        - Bytes `20..24`: `f32` `cell_m` (`8.0`)
+        - Payload (`N = rows * cols`): `N * f32` `elevation_m`, then `N * u8` `TerrainKind` (`0..=7`),
+          then `N * u8` `cover_bonus` (`0..=255`), then `N * u8` `smoke_density` (`0..=255`).
+      responses:
+        '200':
+          description: Binary terrain stream
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /api/fields/{kind}:
+    get:
+      x-status: implemented
+      tags: [State & Fields]
+      operationId: getTacticalField
+      summary: Query observer I-field, sparse G-field cells, or bounded 33x33 L-field patches
+      parameters:
+        - name: kind
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [i, g, l]
+          description: Field family (`i` for intelligence/threat/blast grid, `g` for goal/work cells, `l` for local LifeFieldPatch maps)
+        - $ref: '#/components/parameters/TeamQueryParam'
+      responses:
+        '200':
+          description: I-field, G-field, or L-field response
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/IFieldResponse'
+                  - $ref: '#/components/schemas/GFieldResponse'
+                  - $ref: '#/components/schemas/LFieldResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/query/plan:
+    post:
+      x-status: implemented
+      tags: [Preview Queries]
+      operationId: queryMovePlan
+      summary: Strictly read-only pathfinding and ETA preview for a unit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unit_id, goal]
+              properties:
+                unit_id:
+                  type: integer
+                  format: uint32
+                goal:
+                  $ref: '#/components/schemas/WorldPos'
+                stance:
+                  $ref: '#/components/schemas/MoveStance'
+      responses:
+        '200':
+          description: Path preview result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewPathResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/query/los:
+    post:
+      x-status: implemented
+      tags: [Preview Queries]
+      operationId: queryLosLine
+      summary: Strictly read-only line-of-sight check between two world positions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [from, to]
+              properties:
+                from:
+                  $ref: '#/components/schemas/WorldPos'
+                to:
+                  $ref: '#/components/schemas/WorldPos'
+                max_vision_m:
+                  type: number
+                  format: float
+                  default: 600.0
+      responses:
+        '200':
+          description: LOS check result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewLosLineResult'
+
+  /api/query/arc:
+    post:
+      x-status: implemented
+      tags: [Preview Queries]
+      operationId: queryFireArc
+      summary: Strictly read-only fan-ray LOS/fire-arc preview from a unit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unit_id, center_angle_deg, half_arc_deg]
+              properties:
+                unit_id:
+                  type: integer
+                  format: uint32
+                center_angle_deg:
+                  type: number
+                  format: float
+                half_arc_deg:
+                  type: number
+                  format: float
+                ray_count:
+                  type: integer
+                  default: 16
+                max_dist_m:
+                  type: number
+                  format: float
+                  default: 600.0
+      responses:
+        '200':
+          description: Fire-arc ray samples
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewLosArcResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/query/work:
+    post:
+      x-status: implemented
+      tags: [Preview Queries]
+      operationId: queryEngineerWork
+      summary: Strictly read-only engineer work geometry and person-second ETA preview
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [unit_id, work, control_points]
+              properties:
+                unit_id:
+                  type: integer
+                  format: uint32
+                work:
+                  $ref: '#/components/schemas/EngineerWorkKind'
+                control_points:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/WorldPos'
+      responses:
+        '200':
+          description: Engineer work preview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewWorkResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/clock/step:
+    post:
+      x-status: implemented
+      tags: [Clock]
+      operationId: stepSimulationClock
+      summary: Advance simulation by 1..=64 deterministic 16-second ticks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ticks:
+                  type: integer
+                  format: uint32
+                  minimum: 1
+                  maximum: 64
+                  default: 1
+                observer_team:
+                  $ref: '#/components/schemas/Team'
+      responses:
+        '200':
+          description: Step execution outputs including TickReport and TimeMachine playback frames
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tick, clock_seconds, steps]
+                properties:
+                  tick:
+                    type: integer
+                    format: uint64
+                  clock_seconds:
+                    type: integer
+                    format: uint64
+                  steps:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EngineStepOutput'
+
+  /api/tactical-plan:
+    get:
+      x-status: implemented
+      tags: [Tactical Plan (Draft v2.1)]
+      operationId: getTacticalPlan
+      summary: Fetch persisted M-family CAD TacticalPlanState (waves, graphics, smudges)
+      responses:
+        '200':
+          description: Persisted tactical plan state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TacticalPlanState'
+    put:
+      x-status: implemented
+      tags: [Tactical Plan (Draft v2.1)]
+      operationId: putTacticalPlan
+      summary: Persist TacticalPlanState with 7 CAD geometry kinds, dashGap, and smudges
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TacticalPlanState'
+      responses:
+        '200':
+          description: Plan persisted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, revision, wave_count, graphic_count]
+                properties:
+                  ok:
+                    type: boolean
+                  revision:
+                    type: integer
+                    format: uint64
+                  wave_count:
+                    type: integer
+                  graphic_count:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/tactical-plan/sign:
+    post:
+      x-status: implemented
+      tags: [Tactical Plan (Draft v2.1)]
+      operationId: signTacticalPlanWave
+      summary: A1 sign & lock a wave, compiling promoted commands into G-field StepCache events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TacticalPlanSignRequest'
+      responses:
+        '200':
+          description: Wave signed, locked, and scheduled into G-field StepCache without command-side LUT obfuscation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TacticalPlanSignResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/tactical-plan/aux:
+    post:
+      x-status: implemented
+      tags: [Tactical Plan (Draft v2.1)]
+      operationId: actTacticalPlanAux
+      summary: Dispatch or revoke an Aux Command Ledger G-field directive with pure comm delay
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commandId, action]
+              properties:
+                commandId: { type: string }
+                action: { type: string, enum: [dispatch, revoke] }
+                team: { $ref: '#/components/schemas/Team' }
+                hq_unit_id: { type: [integer, 'null'], format: uint32 }
+      responses:
+        '200':
+          description: Aux command dispatch/revoke scheduled or completed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, commandId, status, comm_delay_ticks, effective_tick]
+                properties:
+                  ok: { type: boolean }
+                  commandId: { type: string }
+                  status: { type: string }
+                  comm_delay_ticks: { type: integer, format: uint64 }
+                  effective_tick: { type: integer, format: uint64 }
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/slips:
+    get:
+      x-status: implemented
+      tags: [Slips & Decrees (Draft v2.1)]
+      operationId: listFieldSlips
+      summary: List active O1/O1A/F1 field slips and stamping workflow records
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [draft, pending_stamp, stamped, dispatched, voided]
+      responses:
+        '200':
+          description: Field slip list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [slips]
+                properties:
+                  slips:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FieldSlipInstance'
+    post:
+      x-status: implemented
+      tags: [Slips & Decrees (Draft v2.1)]
+      operationId: upsertFieldSlip
+      summary: Create, update, or stamp an O1/O1A/F1 field slip
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FieldSlipInstance'
+      responses:
+        '200':
+          description: Stored or stamped field slip
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FieldSlipInstance'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/confrontation/settle:
+    post:
+      x-status: implemented
+      tags: [Confrontation (Draft v2.1)]
+      operationId: settleConfrontation
+      summary: Settle Q1/Q2 checkpoint inspection confrontation (citing slips, decrees, and v2.2 DisciplinaryRecords)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfrontationSettlementRequest'
+      responses:
+        '200':
+          description: Authoritative confrontation settlement outcome and unilateral measure receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfrontationSettlement'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+  /api/decrees:
+    get:
+      x-status: implemented
+      tags: [Slips & Decrees (Draft v2.1)]
+      operationId: getWartimeDecrees
+      summary: Retrieve active F1.Z1 dynamic wartime decrees
+      responses:
+        '200':
+          description: Active wartime decree catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, decrees]
+                properties:
+                  version:
+                    type: integer
+                    format: uint64
+                  decrees:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DecreeDocument'
+    put:
+      x-status: implemented
+      tags: [Slips & Decrees (Draft v2.1)]
+      operationId: putWartimeDecrees
+      summary: Publish F1.Z1 dynamic wartime decree revisions and apply controlled SimRuleset overrides
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decrees]
+              properties:
+                decrees:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/DecreeDocument'
+      responses:
+        '200':
+          description: Revised decrees committed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, version, count]
+                properties:
+                  ok:
+                    type: boolean
+                  version:
+                    type: integer
+                    format: uint64
+                  count:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+
+components:
+  parameters:
+    TeamQueryParam:
+      name: team
+      in: query
+      required: false
+      description: Observer team perspective (defaults to `red` when omitted)
+      schema:
+        $ref: '#/components/schemas/Team'
+
+  responses:
+    BadRequestError:
+      description: Invalid request payload or domain validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFoundError:
+      description: Requested resource not found or hidden by fog of war
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InternalServerError:
+      description: Server internal serialization or state error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+  schemas:
+    Team:
+      type: string
+      enum: [red, blue, neutral]
+    UnitRole:
+      type: string
+      enum: [platoon_hq, infantry_squad, heavy_weapon_team, engineer_squad, armored_vehicle, recon_team]
+    MobilityKind:
+      type: string
+      enum: [foot, wheeled, tracked]
+    MoveStance:
+      type: string
+      enum: [normal, fast, cautious]
+      default: normal
+    FireDiscipline:
+      type: string
+      enum: [hold_fire, return_fire, fire_at_will, suppressive]
+      default: fire_at_will
+    EngineerWorkKind:
+      type: string
+      enum: [minefield, foxhole_line, zigzag_trench, demolition]
+    VisTier:
+      type: string
+      enum: [hidden, suspected, spotted, full]
+    TerrainKind:
+      type: string
+      enum: [plain, forest, urban, water, swamp, mountain, road, bridge]
+    SchmidtPostureState:
+      type: string
+      enum: [Active, Pinned, Prone]
+    WorldInstanceKind:
+      type: string
+      enum: [timed_charge, mine, fortification, crater, rock, dropped_item, dropped_weapon, corpse, supply_box, camp_facility]
+    LifeChannel:
+      type: string
+      enum: [latrine, food, sleep, medic, work, sentry]
+    WaveZoneKind:
+      type: string
+      enum: [bombardment, assault, permitted_ao]
+    TimeCategory:
+      type: string
+      enum: [Bullet, Shell, Command, Event, Movement]
+    TickStage:
+      type: string
+      enum:
+        - begin_tick
+        - clock_and_schedule
+        - persistent_field_evolve
+        - derived_refresh
+        - sense_and_arbitrate
+        - propose_motion
+        - constrain_motion
+        - commit_motion
+        - emit_events
+        - resolve_events
+        - commit_persistent
+        - validate
+        - publish_and_drop
+    GFieldKind:
+      type: string
+      enum: [State, Work]
+    BodyPartKind:
+      type: string
+      enum: [head, torso, upper_limbs, lower_limbs]
+    ArmorFacing:
+      type: string
+      enum: [front, side, rear, top]
+    VehicleSubsystemKind:
+      type: string
+      enum: [engine, tracks, main_gun, turret_ring, optics, radio, ammo_rack, fuel_tank]
+
+    WorldPos:
+      type: object
+      required: [x, y]
+      properties:
+        x: { type: number, format: float, description: Easting meters along column axis }
+        y: { type: number, format: float, description: Southing meters along row axis }
+    CellCoord:
+      type: object
+      required: [r, c]
+      properties:
+        r: { type: integer, format: int32 }
+        c: { type: integer, format: int32 }
+
+    SimRuleset:
+      type: object
+      required:
+        - enforce_command_radius
+        - enforce_platoon_cohesion
+        - enforce_radio_deygout
+        - enforce_suppression_posture
+        - enforce_ammo_consumption
+        - enforce_fog_of_war
+        - enable_g_field_autonomy
+        - enable_time_machine_deferral
+        - allow_runtime_map_edit
+      properties:
+        enforce_command_radius: { type: boolean }
+        enforce_platoon_cohesion: { type: boolean }
+        enforce_radio_deygout: { type: boolean }
+        enforce_suppression_posture: { type: boolean }
+        enforce_ammo_consumption: { type: boolean }
+        enforce_fog_of_war: { type: boolean }
+        enable_g_field_autonomy: { type: boolean }
+        enable_time_machine_deferral: { type: boolean }
+        allow_runtime_map_edit: { type: boolean }
+        enable_life_field: { type: boolean, default: false }
+
+    TerrainSourceSpec:
+      oneOf:
+        - type: object
+          required: [kind, rows, cols]
+          properties:
+            kind: { type: string, const: flat }
+            rows: { type: integer }
+            cols: { type: integer }
+            base_elevation_m: { type: number, format: float, default: 0.0 }
+        - type: object
+          required: [kind, r16_path]
+          properties:
+            kind: { type: string, const: r16_file }
+            r16_path: { type: string }
+            diffuse_path: { type: [string, 'null'] }
+            river_path: { type: [string, 'null'] }
+            flow_threshold: { type: integer }
+            low_m: { type: number, format: float }
+            high_m: { type: number, format: float }
+        - type: object
+          required: [kind, rows, cols, elevation_m]
+          properties:
+            kind: { type: string, const: inline_grid }
+            rows: { type: integer }
+            cols: { type: integer }
+            elevation_m: { type: array, items: { type: number, format: float } }
+            cells: { type: array, items: { $ref: '#/components/schemas/TerrainKind' } }
+      discriminator:
+        propertyName: kind
+
+    PlatoonSpec:
+      type: object
+      required: [id, name, team]
+      properties:
+        id: { type: integer, format: uint32 }
+        name: { type: string }
+        team: { $ref: '#/components/schemas/Team' }
+        hq_unit_id: { type: [integer, 'null'], format: uint32 }
+
+    UnitSpawnSpec:
+      type: object
+      required: [callsign, team, pos]
+      properties:
+        callsign: { type: string }
+        team: { $ref: '#/components/schemas/Team' }
+        platoon_id: { type: [integer, 'null'], format: uint32 }
+        role: { $ref: '#/components/schemas/UnitRole' }
+        mobility: { $ref: '#/components/schemas/MobilityKind' }
+        pos: { $ref: '#/components/schemas/WorldPos' }
+        facing_deg: { type: number, format: float, default: 0.0 }
+        men: { type: integer, format: uint16 }
+        hp: { type: number, format: float }
+        armor_mm: { type: number, format: float, default: 0.0 }
+        weapon_id: { type: string }
+        ammo_id: { type: string }
+        fuze_id: { type: [string, 'null'] }
+        mount_ids: { type: array, items: { type: string } }
+        ammo_rounds: { type: integer, format: uint32 }
+        smoke_grenades: { type: integer, format: uint16 }
+        base_speed_mps: { type: number, format: float }
+        vision_m: { type: number, format: float }
+        base_radio_range_m: { type: number, format: float }
+
+    ObjectiveSpec:
+      type: object
+      required: [id, name, center, radius_m]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        center: { $ref: '#/components/schemas/WorldPos' }
+        radius_m: { type: number, format: float }
+        owner:
+          oneOf:
+            - $ref: '#/components/schemas/Team'
+            - type: 'null'
+
+    ScenarioSpec:
+      type: object
+      required: [name, terrain]
+      properties:
+        name: { type: string }
+        epoch_seconds: { type: integer, format: uint64, default: 23400 }
+        night: { type: boolean, default: false }
+        ruleset: { $ref: '#/components/schemas/SimRuleset' }
+        terrain: { $ref: '#/components/schemas/TerrainSourceSpec' }
+        platoons: { type: array, items: { $ref: '#/components/schemas/PlatoonSpec' } }
+        units: { type: array, items: { $ref: '#/components/schemas/UnitSpawnSpec' } }
+        objectives: { type: array, items: { $ref: '#/components/schemas/ObjectiveSpec' } }
+
+    WorldSaveSnapshot:
+      type: object
+      description: Full deterministic serialized WorldState JSON produced by GET /api/world/save
+      required: [tick, epoch_seconds, clock_seconds, night, ruleset, terrain, platoons, units, objectives]
+      properties:
+        tick: { type: integer, format: uint64 }
+        epoch_seconds: { type: integer, format: uint64 }
+        clock_seconds: { type: integer, format: uint64 }
+        night: { type: boolean }
+        ruleset: { $ref: '#/components/schemas/SimRuleset' }
+        terrain: { type: object, additionalProperties: true }
+        platoons: { type: object, additionalProperties: true }
+        units: { type: object, additionalProperties: true }
+        objectives: { type: array, items: { $ref: '#/components/schemas/ObjectiveSpec' } }
+      additionalProperties: true
+
+    WaveZoneSpec:
+      type: object
+      required: [kind, center, radius_m]
+      properties:
+        kind: { $ref: '#/components/schemas/WaveZoneKind' }
+        center: { $ref: '#/components/schemas/WorldPos' }
+        radius_m: { type: number, format: float }
+        waypoints: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+        g0_weight: { type: number, format: float, default: 1.0 }
+
+    UnitOrder:
+      oneOf:
+        - type: object
+          required: [kind]
+          properties: { kind: { type: string, const: hold } }
+        - type: object
+          required: [kind, waypoints]
+          properties:
+            kind: { type: string, const: move }
+            waypoints: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+            stance: { $ref: '#/components/schemas/MoveStance' }
+        - type: object
+          required: [kind, target]
+          properties:
+            kind: { type: string, const: attack_pos }
+            target: { $ref: '#/components/schemas/WorldPos' }
+            fire_mode: { $ref: '#/components/schemas/FireDiscipline' }
+        - type: object
+          required: [kind, target]
+          properties:
+            kind: { type: string, const: attack_unit }
+            target: { type: integer, format: uint32 }
+            chase: { type: boolean, default: false }
+            fire_mode: { $ref: '#/components/schemas/FireDiscipline' }
+        - type: object
+          required: [kind, work, waypoints]
+          properties:
+            kind: { type: string, const: build_work }
+            work: { $ref: '#/components/schemas/EngineerWorkKind' }
+            waypoints: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+        - type: object
+          required: [kind, target]
+          properties:
+            kind: { type: string, const: pop_smoke }
+            target: { $ref: '#/components/schemas/WorldPos' }
+      discriminator:
+        propertyName: kind
+
+    TacticalCommand:
+      description: Internally tagged (`kind`) union of all 18 authoritative tactical commands
+      oneOf:
+        - type: object
+          required: [kind, unit_id, waypoints]
+          properties:
+            kind: { type: string, const: move_unit }
+            unit_id: { type: integer, format: uint32 }
+            waypoints: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+            stance: { $ref: '#/components/schemas/MoveStance' }
+        - type: object
+          required: [kind, unit_id, target]
+          properties:
+            kind: { type: string, const: attack_pos }
+            unit_id: { type: integer, format: uint32 }
+            target: { $ref: '#/components/schemas/WorldPos' }
+            fire_mode: { $ref: '#/components/schemas/FireDiscipline' }
+        - type: object
+          required: [kind, unit_id, target_id]
+          properties:
+            kind: { type: string, const: attack_unit }
+            unit_id: { type: integer, format: uint32 }
+            target_id: { type: integer, format: uint32 }
+            chase: { type: boolean, default: false }
+            fire_mode: { $ref: '#/components/schemas/FireDiscipline' }
+        - type: object
+          required: [kind, unit_id]
+          properties:
+            kind: { type: string, const: hold_unit }
+            unit_id: { type: integer, format: uint32 }
+        - type: object
+          required: [kind, unit_id, discipline]
+          properties:
+            kind: { type: string, const: set_fire_discipline }
+            unit_id: { type: integer, format: uint32 }
+            discipline: { $ref: '#/components/schemas/FireDiscipline' }
+        - type: object
+          required: [kind, unit_id, target]
+          properties:
+            kind: { type: string, const: pop_smoke }
+            unit_id: { type: integer, format: uint32 }
+            target: { $ref: '#/components/schemas/WorldPos' }
+        - type: object
+          required: [kind, unit_id, work, waypoints]
+          properties:
+            kind: { type: string, const: build_work }
+            unit_id: { type: integer, format: uint32 }
+            work: { $ref: '#/components/schemas/EngineerWorkKind' }
+            waypoints: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+        - type: object
+          required: [kind, unit_id, switch_pos, charge_positions, wire_polyline]
+          properties:
+            kind: { type: string, const: arm_detonator }
+            unit_id: { type: integer, format: uint32 }
+            switch_pos: { $ref: '#/components/schemas/WorldPos' }
+            charge_positions: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+            wire_polyline: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+        - type: object
+          required: [kind, unit_id, switch_id]
+          properties:
+            kind: { type: string, const: trigger_detonator }
+            unit_id: { type: integer, format: uint32 }
+            switch_id: { type: integer, format: uint64 }
+        - type: object
+          required: [kind, name, team]
+          properties:
+            kind: { type: string, const: spawn_platoon }
+            name: { type: string }
+            team: { $ref: '#/components/schemas/Team' }
+        - type: object
+          required: [kind, spec]
+          properties:
+            kind: { type: string, const: spawn_unit }
+            spec: { $ref: '#/components/schemas/UnitSpawnSpec' }
+        - type: object
+          required: [kind, unit_id]
+          properties:
+            kind: { type: string, const: despawn_unit }
+            unit_id: { type: integer, format: uint32 }
+        - type: object
+          required: [kind, cell]
+          properties:
+            kind: { type: string, const: edit_terrain }
+            cell: { $ref: '#/components/schemas/CellCoord' }
+            elev_delta: { type: [number, 'null'], format: float }
+            terrain_kind:
+              oneOf:
+                - $ref: '#/components/schemas/TerrainKind'
+                - type: 'null'
+            cover_add: { type: [number, 'null'], format: float }
+            smoke_add: { type: [number, 'null'], format: float }
+        - type: object
+          required: [kind, ruleset]
+          properties:
+            kind: { type: string, const: set_ruleset }
+            ruleset: { $ref: '#/components/schemas/SimRuleset' }
+        - type: object
+          required: [kind, night]
+          properties:
+            kind: { type: string, const: set_night }
+            night: { type: boolean }
+        - type: object
+          required: [kind, unit_id, pos, delay_ticks]
+          properties:
+            kind: { type: string, const: schedule_timed_charge }
+            unit_id: { type: integer, format: uint32 }
+            pos: { $ref: '#/components/schemas/WorldPos' }
+            delay_ticks: { type: integer, format: uint64 }
+            blast_radius_m: { type: number, format: float, default: 24.0 }
+            blast_kpa: { type: number, format: float, default: 140.0 }
+            crater_depth_m: { type: number, format: float, default: 2.0 }
+        - type: object
+          required: [kind, event_id]
+          properties:
+            kind: { type: string, const: cancel_step_event }
+            event_id: { type: integer, format: uint64 }
+        - type: object
+          required: [kind, team, delay_ticks, zones]
+          properties:
+            kind: { type: string, const: issue_commander_wave }
+            team: { $ref: '#/components/schemas/Team' }
+            hq_unit_id: { type: [integer, 'null'], format: uint32 }
+            delay_ticks: { type: integer, format: uint64 }
+            zones: { type: array, items: { $ref: '#/components/schemas/WaveZoneSpec' } }
+        - type: object
+          required: [kind, center, radius_m]
+          properties:
+            kind: { type: string, const: add_preload_zone }
+            center: { $ref: '#/components/schemas/WorldPos' }
+            radius_m: { type: number, format: float }
+        - type: object
+          required: [kind, unit_id, is_player_controlled]
+          properties:
+            kind: { type: string, const: set_player_controlled }
+            unit_id: { type: integer, format: uint32 }
+            is_player_controlled: { type: boolean }
+        - type: object
+          required: [kind, unit_id, casemate_fixed]
+          properties:
+            kind: { type: string, const: set_vehicle_casemate }
+            unit_id: { type: integer, format: uint32 }
+            casemate_fixed: { type: boolean }
+        - type: object
+          required: [kind, mother_id, soldier_ids]
+          properties:
+            kind: { type: string, const: split_squad }
+            mother_id: { type: integer, format: uint32 }
+            soldier_ids: { type: array, items: { type: integer, format: uint32 } }
+            callsign: { type: [string, 'null'] }
+        - type: object
+          required: [kind, soldier_id, order]
+          properties:
+            kind: { type: string, const: issue_soldier_order }
+            soldier_id: { type: integer, format: uint32 }
+            order: { $ref: '#/components/schemas/SoldierOrder' }
+        - type: object
+          required: [kind, soldier_ids, sub, src_pos, dst_pos]
+          properties:
+            kind: { type: string, const: start_collaborative_pipeline }
+            soldier_ids: { type: array, items: { type: integer, format: uint32 } }
+            sub: { type: object, additionalProperties: true }
+            src_pos: { $ref: '#/components/schemas/WorldPos' }
+            dst_pos: { $ref: '#/components/schemas/WorldPos' }
+            src_instance_id: { type: [integer, 'null'], format: uint64 }
+            dst_instance_id: { type: [integer, 'null'], format: uint64 }
+        - type: object
+          required: [kind, team, pos, channel]
+          properties:
+            kind: { type: string, const: place_camp_facility }
+            owner_unit_id: { type: [integer, 'null'], format: uint32 }
+            team: { $ref: '#/components/schemas/Team' }
+            pos: { $ref: '#/components/schemas/WorldPos' }
+            channel: { $ref: '#/components/schemas/LifeChannel' }
+            capacity: { type: integer, format: uint16, default: 4 }
+            label: { type: [string, 'null'] }
+            inventory: { type: array, items: { $ref: '#/components/schemas/InventoryItem' } }
+        - type: object
+          required: [kind, team, pos, inventory]
+          properties:
+            kind: { type: string, const: spawn_supply_box }
+            owner_unit_id: { type: [integer, 'null'], format: uint32 }
+            team: { $ref: '#/components/schemas/Team' }
+            pos: { $ref: '#/components/schemas/WorldPos' }
+            label: { type: [string, 'null'] }
+            inventory: { type: array, items: { $ref: '#/components/schemas/InventoryItem' } }
+        - type: object
+          required: [kind, item_id, quantity]
+          properties:
+            kind: { type: string, const: transfer_inventory }
+            from_soldier_id: { type: [integer, 'null'], format: uint32 }
+            from_instance_id: { type: [integer, 'null'], format: uint64 }
+            to_soldier_id: { type: [integer, 'null'], format: uint32 }
+            to_instance_id: { type: [integer, 'null'], format: uint64 }
+            item_id: { type: string }
+            quantity: { type: integer, format: uint32 }
+            meta_tag: { type: [string, 'null'] }
+        - type: object
+          required: [kind, vehicle_id, subsystem]
+          properties:
+            kind: { type: string, const: dismount_crew_for_repair }
+            vehicle_id: { type: integer, format: uint32 }
+            subsystem: { $ref: '#/components/schemas/VehicleSubsystemKind' }
+            remain_ticks: { type: integer, format: uint16, default: 2 }
+        - type: object
+          required: [kind, target_squad_id, deadline_ticks, title, criterion]
+          properties:
+            kind: { type: string, const: issue_superior_mandate }
+            target_squad_id: { type: integer, format: uint32 }
+            deadline_ticks: { type: integer, format: uint64 }
+            title: { type: string }
+            criterion: { type: object, additionalProperties: true }
+      discriminator:
+        propertyName: kind
+
+    CommandSubmissionRequest:
+      allOf:
+        - $ref: '#/components/schemas/TacticalCommand'
+        - type: object
+          properties:
+            cmd_sec_in_tick:
+              type: integer
+              format: uint32
+              minimum: 1
+              maximum: 16
+              default: 1
+              description: Optional intra-tick command timestamp in seconds (1..=16)
+
+    CommandOutcome:
+      type: object
+      required: [accepted, code, detail]
+      properties:
+        accepted: { type: boolean }
+        deferred_until_tick: { type: integer, format: uint64 }
+        ticket_id: { type: integer, format: uint64 }
+        exact_ms: { type: integer, format: uint32 }
+        remote_delay_ticks: { type: integer, format: uint64 }
+        via_runner: { type: boolean }
+        code: { type: string }
+        detail: { type: string }
+        created_id: { type: integer, format: uint32 }
+
+    InventoryItem:
+      type: object
+      required: [item_id, quantity]
+      properties:
+        item_id: { type: string }
+        quantity: { type: integer, format: uint32 }
+        meta_tag: { type: string }
+
+    SoldierOrder:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [idle, move, attack_pos, dwell_life_slot, peer_interact, collaborative_pipeline, maintain_vehicle, courier_run]
+      additionalProperties: true
+
+    PendingSoldierAction:
+      type: object
+      required: [ticket_id, action_kind, order, activate_tick, activate_exact_ms]
+      properties:
+        ticket_id: { type: integer, format: uint64 }
+        action_kind: { type: string }
+        order: { $ref: '#/components/schemas/SoldierOrder' }
+        peer_target_id: { type: integer, format: uint32 }
+        activate_tick: { type: integer, format: uint64 }
+        activate_exact_ms: { type: integer, format: uint32 }
+
+    BodyRegionState:
+      type: object
+      required: [integrity, cumulative_damage]
+      properties:
+        integrity: { type: number, format: float, minimum: 0.0, maximum: 1.0 }
+        cumulative_damage: { type: number, format: float }
+
+    SoldierRecord:
+      type: object
+      required: [soldier_id, alive, hp, max_hp, regions, bleeding_loss, bleed_rate_per_tick, suppression]
+      properties:
+        soldier_id: { type: integer, format: uint16 }
+        alive: { type: boolean }
+        hp: { type: number, format: float }
+        max_hp: { type: number, format: float }
+        regions:
+          type: array
+          minItems: 4
+          maxItems: 4
+          description: '[Head, Torso, UpperLimbs, LowerLimbs]'
+          items: { $ref: '#/components/schemas/BodyRegionState' }
+        bleeding_loss: { type: number, format: float }
+        bleed_rate_per_tick: { type: number, format: float }
+        suppression: { type: number, format: float }
+
+    ArmorProfileRha:
+      type: object
+      required: [front_mm, side_mm, rear_mm, top_mm]
+      properties:
+        front_mm: { type: number, format: float }
+        side_mm: { type: number, format: float }
+        rear_mm: { type: number, format: float }
+        top_mm: { type: number, format: float }
+
+    VehicleDamageState:
+      type: object
+      required: [armor_rha, subsystems, crew_alive, crew_max, ammo_cooked_off, burning]
+      properties:
+        armor_rha: { $ref: '#/components/schemas/ArmorProfileRha' }
+        subsystems:
+          type: array
+          minItems: 8
+          maxItems: 8
+          description: '[Engine, Tracks, MainGun, TurretRing, Optics, Radio, AmmoRack, FuelTank] in 0.0..=1.0'
+          items: { type: number, format: float, minimum: 0.0, maximum: 1.0 }
+        crew_alive: { type: integer, format: uint16 }
+        crew_max: { type: integer, format: uint16 }
+        ammo_cooked_off: { type: boolean }
+        burning: { type: boolean }
+        turret_facing_deg: { type: number, format: float, default: 0.0 }
+        casemate_fixed: { type: boolean, default: false }
+
+    SubordinationKind:
+      type: string
+      enum: [direct_subordinate, non_subordinate_ally, empty_entity, active_hostile]
+
+    VisibleUnitView:
+      type: object
+      required: [id, callsign, team, platoon_id, pos, facing_deg, alive, vis_tier]
+      properties:
+        id: { type: integer, format: uint32 }
+        callsign: { type: string }
+        team: { $ref: '#/components/schemas/Team' }
+        platoon_id: { type: [integer, 'null'], format: uint32 }
+        role: { $ref: '#/components/schemas/UnitRole' }
+        pos: { $ref: '#/components/schemas/WorldPos' }
+        facing_deg: { type: number, format: float }
+        alive: { type: boolean }
+        vis_tier: { $ref: '#/components/schemas/VisTier' }
+        men: { type: integer, format: uint16 }
+        hp: { type: number, format: float }
+        suppression: { type: number, format: float }
+        posture: { $ref: '#/components/schemas/SchmidtPostureState' }
+        weapon_id: { type: string }
+        ammo_rounds: { type: integer, format: uint32 }
+        order: { $ref: '#/components/schemas/UnitOrder' }
+        is_vehicle: { type: boolean }
+        parent_squad_id: { type: integer, format: uint32 }
+        l_field_id: { type: integer, format: uint32 }
+        preloaded_full_sim: { type: boolean }
+        soldiers:
+          type: array
+          items: { $ref: '#/components/schemas/SoldierRecord' }
+        vehicle_damage: { $ref: '#/components/schemas/VehicleDamageState' }
+        subordination: { $ref: '#/components/schemas/SubordinationKind' }
+        i_field_level: { type: number, format: float }
+        within_5m_gate: { type: boolean }
+        snapshot_clock_seconds: { type: integer, format: uint64 }
+        external_damage_hints: { type: array, items: { type: string } }
+
+    VisibleSoldierView:
+      type: object
+      required: [id, callsign, team, squad_id, l_field_id, pos, facing_deg, posture, alive, vis_tier]
+      properties:
+        id: { type: integer, format: uint32 }
+        callsign: { type: string }
+        team: { $ref: '#/components/schemas/Team' }
+        squad_id: { type: integer, format: uint32 }
+        l_field_id: { type: integer, format: uint32 }
+        pos: { $ref: '#/components/schemas/WorldPos' }
+        facing_deg: { type: number, format: float }
+        posture: { $ref: '#/components/schemas/SchmidtPostureState' }
+        alive: { type: boolean }
+        vis_tier: { $ref: '#/components/schemas/VisTier' }
+        hp: { type: number, format: float }
+        suppression: { type: number, format: float }
+        physio: { type: object, additionalProperties: true }
+        weapon_id: { type: string }
+        inventory: { type: array, items: { $ref: '#/components/schemas/InventoryItem' } }
+        order: { $ref: '#/components/schemas/SoldierOrder' }
+        pending_action: { $ref: '#/components/schemas/PendingSoldierAction' }
+        locked_by_peer: { type: integer, format: uint32 }
+        on_sentry_duty: { type: boolean }
+        slot_in_squad: { type: integer, format: uint16 }
+        duty_role: { type: string }
+        rank_tier: { type: integer, format: uint8 }
+        age_years: { type: integer, format: uint8 }
+        regions:
+          type: array
+          items: { $ref: '#/components/schemas/BodyRegionState' }
+        bleed_rate_per_tick: { type: number, format: float }
+        bleeding_loss: { type: number, format: float }
+        dismounted_from_vehicle: { type: integer, format: uint32 }
+        subordination: { $ref: '#/components/schemas/SubordinationKind' }
+        i_field_level: { type: number, format: float }
+        within_5m_gate: { type: boolean }
+        snapshot_clock_seconds: { type: integer, format: uint64 }
+
+    VisibleInstanceView:
+      type: object
+      required: [instance_id, kind, team, pos, vis_tier]
+      properties:
+        instance_id: { type: integer, format: uint64 }
+        kind: { $ref: '#/components/schemas/WorldInstanceKind' }
+        team: { $ref: '#/components/schemas/Team' }
+        pos: { $ref: '#/components/schemas/WorldPos' }
+        vis_tier: { $ref: '#/components/schemas/VisTier' }
+        label: { type: string }
+        owner_unit_id: { type: integer, format: uint32 }
+        inventory: { type: array, items: { $ref: '#/components/schemas/InventoryItem' } }
+        facility_channel: { $ref: '#/components/schemas/LifeChannel' }
+        buried: { type: boolean }
+        subordination: { $ref: '#/components/schemas/SubordinationKind' }
+        i_field_level: { type: number, format: float }
+        within_5m_gate: { type: boolean }
+
+    ScheduledEventSummary:
+      type: object
+      required: [event_id, source_tick, target_tick, sec_in_tick, exact_ms, kind]
+      properties:
+        event_id: { type: integer, format: uint64 }
+        source_tick: { type: integer, format: uint64 }
+        target_tick: { type: integer, format: uint64 }
+        sec_in_tick: { type: integer, format: uint32 }
+        exact_ms: { type: integer, format: uint32 }
+        kind: { type: string }
+        subject_unit_id: { type: integer, format: uint32 }
+        target_pos: { $ref: '#/components/schemas/WorldPos' }
+        label: { type: string }
+
+    ObservedSmokeCell:
+      type: object
+      required: [id, pos, radius_m, density]
+      properties:
+        id: { type: string }
+        pos: { $ref: '#/components/schemas/WorldPos' }
+        radius_m: { type: number, format: float }
+        density: { type: number, format: float }
+
+    TerrainDestructionRecord:
+      type: object
+      required: [id, kind, pos, radius_m, created_tick]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        pos: { $ref: '#/components/schemas/WorldPos' }
+        radius_m: { type: number, format: float }
+        created_tick: { type: integer, format: uint64 }
+
+    ObjectiveCaptureState:
+      type: object
+      required: [contested, capture_progress]
+      properties:
+        contested: { type: boolean }
+        capture_progress: { type: number, format: float }
+
+    MissionOutcome:
+      type: string
+      enum: [ongoing, red_victory, blue_victory, draw]
+
+    MissionStatus:
+      type: object
+      required: [outcome, red_objectives, blue_objectives, total_objectives, red_alive_men, blue_alive_men, red_hold_ticks, blue_hold_ticks, hold_ticks_required, max_ticks]
+      properties:
+        outcome: { $ref: '#/components/schemas/MissionOutcome' }
+        reason: { type: string }
+        red_objectives: { type: integer, format: uint32 }
+        blue_objectives: { type: integer, format: uint32 }
+        total_objectives: { type: integer, format: uint32 }
+        red_alive_men: { type: integer, format: uint32 }
+        blue_alive_men: { type: integer, format: uint32 }
+        red_hold_ticks: { type: integer, format: uint32 }
+        blue_hold_ticks: { type: integer, format: uint32 }
+        hold_ticks_required: { type: integer, format: uint32 }
+        max_ticks: { type: integer, format: uint64 }
+        legitimacy: { type: number, format: float, default: 1.0 }
+
+    CableLinkRecord:
+      type: object
+      required: [link_id, team, endpoint_a, endpoint_b, instance_a, instance_b, active, created_tick]
+      properties:
+        link_id: { type: integer, format: uint64 }
+        team: { $ref: '#/components/schemas/Team' }
+        endpoint_a: { $ref: '#/components/schemas/WorldPos' }
+        endpoint_b: { $ref: '#/components/schemas/WorldPos' }
+        instance_a: { type: string }
+        instance_b: { type: string }
+        active: { type: boolean }
+        created_tick: { type: integer, format: uint64 }
+
+    ScenarioMeta:
+      type: object
+      properties:
+        scenario_title: { type: string }
+        theater_label: { type: string }
+        sheet_subtitle: { type: string }
+        hold_ticks_required: { type: integer, format: uint32 }
+        max_ticks: { type: integer, format: uint64 }
+
+    ObservedStateView:
+      type: object
+      required:
+        - tick
+        - clock_seconds
+        - observer_team
+        - fog_enforced
+        - units
+        - visible_instances
+        - step_cache_queue
+        - objectives
+        - authoritative_sha256
+      properties:
+        tick: { type: integer, format: uint64 }
+        clock_seconds: { type: integer, format: uint64 }
+        observer_team: { $ref: '#/components/schemas/Team' }
+        fog_enforced: { type: boolean }
+        units: { type: array, items: { $ref: '#/components/schemas/VisibleUnitView' } }
+        soldiers: { type: array, items: { $ref: '#/components/schemas/VisibleSoldierView' } }
+        visible_instances: { type: array, items: { $ref: '#/components/schemas/VisibleInstanceView' } }
+        smoke: { type: array, items: { $ref: '#/components/schemas/ObservedSmokeCell' } }
+        terrain_destructions: { type: array, items: { $ref: '#/components/schemas/TerrainDestructionRecord' } }
+        cable_links: { type: array, items: { $ref: '#/components/schemas/CableLinkRecord' } }
+        step_cache_queue: { type: array, items: { $ref: '#/components/schemas/ScheduledEventSummary' } }
+        mandates: { type: array, items: { type: object, additionalProperties: true } }
+        disciplinary_records: { type: array, items: { type: object, additionalProperties: true } }
+        objectives: { type: array, items: { $ref: '#/components/schemas/ObjectiveSpec' } }
+        objective_states:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/ObjectiveCaptureState' }
+        mission_status: { $ref: '#/components/schemas/MissionStatus' }
+        scenario_meta: { $ref: '#/components/schemas/ScenarioMeta' }
+        authoritative_sha256: { type: string }
+
+    GFieldCell:
+      type: object
+      required: [g0, committed_en_route, actual_on_site, kind]
+      properties:
+        g0: { type: number, format: float }
+        committed_en_route: { type: number, format: float }
+        actual_on_site: { type: number, format: float }
+        kind: { $ref: '#/components/schemas/GFieldKind' }
+
+    IFieldResponse:
+      type: object
+      required: [kind, observer_team, rows, cols, cell_m, values, i_intel, i_vis_tier, h_blast, i_threat]
+      properties:
+        kind: { type: string, const: i }
+        observer_team: { $ref: '#/components/schemas/Team' }
+        rows: { type: integer }
+        cols: { type: integer }
+        cell_m: { type: number, format: float }
+        values: { type: array, items: { type: number, format: float } }
+        i_intel: { type: array, items: { type: number, format: float } }
+        i_vis_tier: { type: array, items: { $ref: '#/components/schemas/VisTier' } }
+        h_blast: { type: array, items: { type: number, format: float } }
+        i_threat: { type: array, items: { type: number, format: float } }
+
+    GFieldResponse:
+      type: object
+      required: [kind, rows, cols, cell_m, cells]
+      properties:
+        kind: { type: string, const: g }
+        rows: { type: integer }
+        cols: { type: integer }
+        cell_m: { type: number, format: float }
+        cells:
+          type: object
+          description: Sparse map keyed by flattened cell index (`r * cols + c`) as string
+          additionalProperties:
+            $ref: '#/components/schemas/GFieldCell'
+
+    LFieldResponse:
+      type: object
+      required: [kind, observer_team, cell_m, life_fields]
+      properties:
+        kind: { type: string, const: l }
+        observer_team: { $ref: '#/components/schemas/Team' }
+        cell_m: { type: number, format: float }
+        life_fields:
+          type: object
+          description: Bounded 33x33 (130.0m) LifeFieldPatch map keyed by `l_field_id`
+          additionalProperties: true
+
+    PreviewPathResult:
+      type: object
+      required: [reachable, waypoints, total_distance_m, estimated_seconds, estimated_ticks]
+      properties:
+        reachable: { type: boolean }
+        waypoints: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+        total_distance_m: { type: number, format: float }
+        estimated_seconds: { type: number, format: float }
+        estimated_ticks: { type: integer, format: uint32 }
+
+    LosRaySample:
+      type: object
+      required: [angle_deg, end_pos, visible_dist_m, blocked_by_terrain, blocked_by_smoke]
+      properties:
+        angle_deg: { type: number, format: float }
+        end_pos: { $ref: '#/components/schemas/WorldPos' }
+        visible_dist_m: { type: number, format: float }
+        blocked_by_terrain: { type: boolean }
+        blocked_by_smoke: { type: boolean }
+
+    PreviewLosArcResult:
+      type: object
+      required: [origin, max_range_m, samples]
+      properties:
+        origin: { $ref: '#/components/schemas/WorldPos' }
+        max_range_m: { type: number, format: float }
+        samples: { type: array, items: { $ref: '#/components/schemas/LosRaySample' } }
+
+    PreviewLosLineResult:
+      type: object
+      required: [from, to, visible, dist_m, concealment, blocked_by_terrain, blocked_by_smoke]
+      properties:
+        from: { $ref: '#/components/schemas/WorldPos' }
+        to: { $ref: '#/components/schemas/WorldPos' }
+        visible: { type: boolean }
+        dist_m: { type: number, format: float }
+        concealment: { type: number, format: float }
+        blocked_by_terrain: { type: boolean }
+        blocked_by_smoke: { type: boolean }
+
+    PreviewWorkResult:
+      type: object
+      required: [work, points, estimated_work_person_sec, estimated_ticks]
+      properties:
+        work: { $ref: '#/components/schemas/EngineerWorkKind' }
+        points: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+        estimated_work_person_sec: { type: number, format: float }
+        estimated_ticks: { type: integer, format: uint32 }
+
+    UnitStartBaseline:
+      type: object
+      required: [hp, men, ammo_rounds, suppression, eff_speed_scale]
+      properties:
+        hp: { type: number, format: float }
+        men: { type: integer, format: uint16 }
+        ammo_rounds: { type: integer, format: uint32 }
+        suppression: { type: number, format: float }
+        eff_speed_scale: { type: number, format: float }
+
+    CombatLogEntry:
+      type: object
+      required: [tick, actor_id, target_id, kind, dist_m, casualties, hp_loss, suppression_add, ammo_spent, message]
+      properties:
+        tick: { type: integer, format: uint64 }
+        actor_id: { type: integer, format: uint32 }
+        target_id: { type: [integer, 'null'], format: uint32 }
+        kind: { type: string }
+        dist_m: { type: number, format: float }
+        casualties: { type: integer, format: uint16 }
+        hp_loss: { type: number, format: float }
+        suppression_add: { type: number, format: float }
+        ammo_spent: { type: integer, format: uint32 }
+        message: { type: string }
+
+    TickReport:
+      type: object
+      required:
+        - tick
+        - clock_seconds
+        - stages_executed
+        - moved_units
+        - fire_events
+        - engineer_events
+        - smoke_events
+        - mine_events
+        - casualties_total
+        - prior_positions
+        - unit_start_baselines
+        - motion_waypoints
+        - tick_logs
+        - authoritative_sha256
+      properties:
+        tick: { type: integer, format: uint64 }
+        clock_seconds: { type: integer, format: uint64 }
+        stages_executed: { type: array, items: { $ref: '#/components/schemas/TickStage' } }
+        moved_units: { type: integer }
+        fire_events: { type: integer }
+        engineer_events: { type: integer }
+        smoke_events: { type: integer }
+        mine_events: { type: integer }
+        casualties_total: { type: integer, format: uint16 }
+        prior_positions:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/WorldPos' }
+        unit_start_baselines:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/UnitStartBaseline' }
+        motion_waypoints:
+          type: object
+          additionalProperties:
+            type: array
+            items: { $ref: '#/components/schemas/WorldPos' }
+        tick_logs: { type: array, items: { $ref: '#/components/schemas/CombatLogEntry' } }
+        authoritative_sha256: { type: string }
+
+    ParticleTrackNode:
+      type: object
+      required: [piece_id, team, pos_start, pos_end, initial_visibility, is_prerender_skirt, keyframes]
+      properties:
+        piece_id: { type: string }
+        team: { type: string }
+        pos_start: { type: array, minItems: 2, maxItems: 2, items: { type: number, format: float } }
+        pos_end: { type: array, minItems: 2, maxItems: 2, items: { type: number, format: float } }
+        initial_visibility: { type: integer, format: uint8 }
+        is_prerender_skirt: { type: boolean }
+        keyframes:
+          type: array
+          description: 'Array of `[exact_ms, [x, y]]` tuples'
+          items:
+            type: array
+            prefixItems:
+              - type: integer
+                format: uint32
+              - type: array
+                minItems: 2
+                maxItems: 2
+                items: { type: number, format: float }
+        stop_exact_ms: { type: integer, format: uint32 }
+        action_enum: { type: string }
+        pending_action_enum: { type: string }
+
+    UnitTickBaseline:
+      type: object
+      required: [piece_id, team]
+      properties:
+        piece_id: { type: string }
+        team: { type: string }
+        hp_start: { type: number, format: float }
+        men_start: { type: integer, format: uint16 }
+        ammo_start: { type: integer, format: uint32 }
+        suppression_start: { type: number, format: float }
+
+    PlaybackEvent:
+      type: object
+      required: [exact_ms, category, event_kind]
+      properties:
+        exact_ms: { type: integer, format: uint32 }
+        category: { $ref: '#/components/schemas/TimeCategory' }
+        event_kind: { type: string }
+        source_piece_id: { type: string }
+        target_piece_id: { type: string }
+        exact_hp_loss: { type: integer, format: uint32 }
+        exact_supp_add: { type: number, format: float }
+        hp_delta: { type: number, format: float }
+        casualties: { type: integer, format: uint16 }
+        ammo_spent: { type: integer, format: uint32 }
+        terrain_cell: { type: array, minItems: 2, maxItems: 2, items: { type: integer, format: int32 } }
+        entity_id: { type: string }
+        directive_id: { type: string }
+
+    TimeMachineFramePayload:
+      type: object
+      required: [tick, window_ms, unit_baselines, particle_tracks, playback_events]
+      properties:
+        tick: { type: integer, format: uint64 }
+        window_ms: { type: array, minItems: 2, maxItems: 2, items: { type: integer, format: uint32 } }
+        unit_baselines: { type: array, items: { $ref: '#/components/schemas/UnitTickBaseline' } }
+        particle_tracks: { type: array, items: { $ref: '#/components/schemas/ParticleTrackNode' } }
+        playback_events: { type: array, items: { $ref: '#/components/schemas/PlaybackEvent' } }
+
+    EngineStepOutput:
+      type: object
+      required: [report, playback, activated_commands]
+      properties:
+        report: { $ref: '#/components/schemas/TickReport' }
+        playback: { $ref: '#/components/schemas/TimeMachineFramePayload' }
+        activated_commands: { type: array, items: { $ref: '#/components/schemas/CommandOutcome' } }
+
+    ErrorEnvelope:
+      type: object
+      required: [ok, error]
+      properties:
+        ok: { type: boolean, const: false }
+        error: { type: string }
+
+    PenColor:
+      x-status: implemented
+      type: string
+      enum: [red, blue, yellow, black, white]
+    AngleArcKind:
+      x-status: implemented
+      type: string
+      enum: [interior, adjacent, exterior]
+
+    TacticalGeometry:
+      x-status: implemented
+      description: 7 frontend M-family CAD geometry primitives
+      oneOf:
+        - type: object
+          required: [kind, pos]
+          properties:
+            kind: { type: string, const: point }
+            pos: { $ref: '#/components/schemas/WorldPos' }
+            radiusM: { type: number, format: float }
+        - type: object
+          required: [kind, start, end]
+          properties:
+            kind: { type: string, const: line }
+            start: { $ref: '#/components/schemas/WorldPos' }
+            end: { $ref: '#/components/schemas/WorldPos' }
+        - type: object
+          required: [kind, center, radiusM]
+          properties:
+            kind: { type: string, const: circle }
+            center: { $ref: '#/components/schemas/WorldPos' }
+            radiusM: { type: number, format: float }
+        - type: object
+          required: [kind, vertex, startAngleRad, sweepRad, radiusM, angleDeg]
+          properties:
+            kind: { type: string, const: angle_arc }
+            vertex: { $ref: '#/components/schemas/WorldPos' }
+            startAngleRad: { type: number, format: float }
+            sweepRad: { type: number, format: float }
+            radiusM: { type: number, format: float }
+            angleDeg: { type: number, format: float }
+            angleKind: { $ref: '#/components/schemas/AngleArcKind' }
+            ray1Tip: { $ref: '#/components/schemas/WorldPos' }
+            ray2Tip: { $ref: '#/components/schemas/WorldPos' }
+        - type: object
+          required: [kind, center, rx, ry, rotationRad]
+          properties:
+            kind: { type: string, const: ellipse }
+            center: { $ref: '#/components/schemas/WorldPos' }
+            rx: { type: number, format: float }
+            ry: { type: number, format: float }
+            rotationRad: { type: number, format: float }
+        - type: object
+          required: [kind, points]
+          properties:
+            kind: { type: string, const: polygon }
+            points: { type: array, items: { $ref: '#/components/schemas/WorldPos' } }
+            filled: { type: boolean }
+        - type: object
+          required: [kind, origin, radiusM, angleRad, spreadRad]
+          properties:
+            kind: { type: string, const: sector }
+            origin: { $ref: '#/components/schemas/WorldPos' }
+            radiusM: { type: number, format: float }
+            angleRad: { type: number, format: float }
+            spreadRad: { type: number, format: float }
+      discriminator:
+        propertyName: kind
+
+    TacticalGraphic:
+      x-status: implemented
+      type: object
+      required: [id, color, geometry, dashGap, orderInCell, startTimeText, endTimeText, locked]
+      properties:
+        id: { type: string }
+        color: { $ref: '#/components/schemas/PenColor' }
+        geometry: { $ref: '#/components/schemas/TacticalGeometry' }
+        dashGap:
+          type: integer
+          enum: [0, 4, 8, 12, 18, 26]
+          description: Dash gap step (0 = solid line)
+        unitId: { type: integer, format: uint32 }
+        parentGraphicId: { type: string }
+        waveId: { type: string }
+        orderInCell: { type: integer }
+        startTimeText: { type: string }
+        endTimeText: { type: string }
+        locked: { type: boolean }
+
+    TacticalWave:
+      x-status: implemented
+      type: object
+      required: [id, index, startTimeText, endTimeText, locked]
+      properties:
+        id: { type: string }
+        index: { type: integer }
+        startTimeText: { type: string }
+        endTimeText: { type: string }
+        locked: { type: boolean }
+
+    EraserSmudge:
+      x-status: implemented
+      type: object
+      required: [id, pos, radiusM]
+      properties:
+        id: { type: string }
+        pos: { $ref: '#/components/schemas/WorldPos' }
+        radiusM: { type: number, format: float }
+
+    TacticalPlanState:
+      x-status: implemented
+      type: object
+      required: [waves, graphics, smudges, focusedWaveId, nextGraphicSeq, nextWaveSeq, nextSmudgeSeq]
+      properties:
+        waves: { type: array, items: { $ref: '#/components/schemas/TacticalWave' } }
+        graphics: { type: array, items: { $ref: '#/components/schemas/TacticalGraphic' } }
+        promotedCommands: { type: array, items: { type: object, additionalProperties: true } }
+        smudges: { type: array, items: { $ref: '#/components/schemas/EraserSmudge' } }
+        focusedWaveId: { type: string }
+        masterStartTimeText: { type: string }
+        masterEndTimeText: { type: string }
+        nextGraphicSeq: { type: integer }
+        nextWaveSeq: { type: integer }
+        nextSmudgeSeq: { type: integer }
+        nextCommandSeq: { type: integer }
+
+    TacticalPlanSignRequest:
+      x-status: implemented
+      type: object
+      required: [waveId, signer, team]
+      properties:
+        waveId: { type: string }
+        signer: { type: string }
+        team: { $ref: '#/components/schemas/Team' }
+        hq_unit_id: { type: [integer, 'null'], format: uint32 }
+        delay_ticks: { type: integer, format: uint64, default: 0 }
+
+    TacticalPlanSignResponse:
+      x-status: implemented
+      type: object
+      required: [ok, waveId, locked, dispatched_commands, outcomes]
+      properties:
+        ok: { type: boolean }
+        waveId: { type: string }
+        locked: { type: boolean }
+        dispatched_commands:
+          type: array
+          description: Compiled `issue_commander_wave` / `move_unit` / `attack_pos` commands
+          items: { $ref: '#/components/schemas/TacticalCommand' }
+        outcomes:
+          type: array
+          items: { $ref: '#/components/schemas/CommandOutcome' }
+
+    FieldSlipInstance:
+      x-status: implemented
+      description: O1/O1A/F1 field paperwork circulation and stamping record
+      type: object
+      required: [slip_id, family, title, status, issuer_unit_id, created_tick, fields]
+      properties:
+        slip_id: { type: string }
+        family: { type: string, enum: [O1, O1A, F1] }
+        title: { type: string }
+        status: { type: string, enum: [draft, pending_stamp, stamped, dispatched, voided] }
+        issuer_unit_id: { type: integer, format: uint32 }
+        recipient_unit_id: { type: [integer, 'null'], format: uint32 }
+        created_tick: { type: integer, format: uint64 }
+        stamped_tick: { type: [integer, 'null'], format: uint64 }
+        stamp_seal: { type: [string, 'null'] }
+        fields: { type: object, additionalProperties: true }
+        ticket_id: { type: integer, format: uint64 }
+
+    ConfrontationSettlementRequest:
+      x-status: implemented
+      description: Q1/Q2 checkpoint inspection confrontation submission
+      type: object
+      required: [confrontation_id, stage, inspector_unit_id, subject_id, declared_action, evidence_slip_ids]
+      properties:
+        confrontation_id: { type: string }
+        stage: { type: string, enum: [Q1, Q2] }
+        inspector_unit_id: { type: integer, format: uint32 }
+        subject_id: { type: string }
+        declared_action: { type: string, enum: [pass, detain, confiscate, escalate_force, turn_back] }
+        evidence_slip_ids: { type: array, items: { type: string } }
+        decree_refs: { type: array, items: { type: string } }
+        disciplinary_record_ids: { type: array, items: { type: integer, format: uint64 } }
+
+    ConfrontationSettlement:
+      x-status: implemented
+      description: Q1/Q2 confrontation settlement result and unilateral measure receipt
+      type: object
+      required: [confrontation_id, resolved_tick, verdict, unilateral_measure, receipt_code, state_effects]
+      properties:
+        confrontation_id: { type: string }
+        resolved_tick: { type: integer, format: uint64 }
+        verdict: { type: string, enum: [cleared, detained, confiscated, resisted, turned_back] }
+        unilateral_measure: { type: string }
+        receipt_code: { type: string }
+        legitimacy_delta: { type: number, format: float }
+        state_effects: { type: array, items: { type: string } }
+
+    DecreeDocument:
+      x-status: implemented
+      description: F1.Z1 dynamic wartime decree clause
+      type: object
+      required: [decree_id, code, title, effective_tick, active, clauses]
+      properties:
+        decree_id: { type: string }
+        code: { type: string, example: F1.Z1-01 }
+        title: { type: string }
+        effective_tick: { type: integer, format: uint64 }
+        expires_tick: { type: [integer, 'null'], format: uint64 }
+        active: { type: boolean }
+        clauses: { type: array, items: { type: string } }
+        enforcement_rules: { type: object, additionalProperties: true }

@@ -1,0 +1,189 @@
+/* ==========================================================================
+   F1: 真实视图底部独立胡桃木卷帘大表（避让右驻 O1 · 20% / 70% / 10%）
+   ========================================================================== */
+.f1-shutter-clip-frame {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  z-index: 19;
+  overflow: hidden;
+  pointer-events: none;
+  transition: right 0.18s ease;
+}
+
+.f1-shutter-clip-frame.avoid-o1 {
+  right: var(--o1-rail-width, 336px);
+}
+
+.f1-wood-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  background-color: #5b4535;
+  background-image:
+    var(--img-f1-wood-full),
+    var(--img-f1-wood-tile);
+  background-size: cover, 512px 512px;
+  background-position: center, top left;
+  background-repeat: no-repeat, repeat;
+  border-top: 2px solid #20150d;
+  box-shadow:
+    0 -3px 0 rgba(16, 11, 7, 0.72),
+    0 -8px 16px rgba(14, 10, 8, 0.56);
+  will-change: transform;
+}
+
+.f1-wood-board.dragging {
+  box-shadow:
+    0 -4px 0 rgba(16, 11, 7, 0.78),
+    0 -12px 22px rgba(14, 10, 8, 0.65);
+}
+
+.f1-shutter-handle {
+  position: relative;
+  z-index: 4;
+  flex: 0 0 28px;
+  height: 28px;
+  width: 100%;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  gap: 4px;
+  background-color: #523d2e;
+  background-image:
+    var(--img-f1-handle),
+    var(--img-f1-wood-tile);
+  background-size: auto 100%, 512px 512px;
+  background-position: center center, center;
+  background-repeat: no-repeat, repeat-x;
+  border-bottom: 2px solid #1b120b;
+  box-shadow: 0 2px 4px rgba(14, 10, 8, 0.55);
+}
+
+.f1-shutter-handle:hover {
+  filter: brightness(1.07);
+}
+
+.f1-handle-grip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 108px;
+  height: 8px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.f1-wood-slots {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0;
+  margin: 0;
+}
+
+.f1-slot-col {
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+}
+
+.f1-slot-left {
+  flex: 0 0 20%;
+  width: 20%;
+  padding: 12px 6px 12px 12px;
+  position: relative;
+  z-index: 6;
+  overflow: visible;
+}
+
+.f1-slot-center {
+  flex: 0 0 70%;
+  width: 70%;
+  padding: 12px 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.f1-slot-right {
+  flex: 0 0 10%;
+  width: 10%;
+  padding: 12px 12px 12px 6px;
+  position: relative;
+  z-index: 6;
+  overflow: visible;
+}
+
+.f1-yellow-box {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: #241e17;
+}
+
+.f1-yellow-z1 {
+  background: transparent;
+  border-right: 2px solid #2b1d13;
+  box-shadow: none;
+}
+
+.f1-yellow-z2 {
+  background: transparent;
+  padding: 4px 6px 6px 6px;
+}
+
+.f1-yellow-z3 {
+  background: transparent;
+  border-left: 2px solid #2b1d13;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.f1-zone-hdr {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px 5px 6px;
+  border-bottom: 1.5px solid #8a734f;
+  font-size: 10.5px;
+  color: #efe4cc;
+  text-shadow: 0 1px 1px #0c0906;
+  flex-shrink: 0;
+}
+
+.f1-zone-hdr.compact {
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 2px 3px 4px 3px;
+  font-size: 9.5px;
+}
+
+.f1-zone-sub {
+  margin-left: auto;
+  font-size: 9px;
+  color: #d6c5a3;
+  white-space: nowrap;
+}

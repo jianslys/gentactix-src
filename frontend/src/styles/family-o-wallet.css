@@ -1,0 +1,324 @@
+/* ==========================================================================
+   O1A 独立桌面随身皮钱包（右上方常态停驻露皮角 · 100% 解耦于 O1 手写板）
+   ========================================================================== */
+.o1a-desk-dock {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 27;
+}
+
+.o1a-stowed-flap {
+  position: fixed;
+  top: 60px;
+  right: 12px;
+  width: 244px;
+  height: 62px;
+  pointer-events: auto;
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  background-image: var(--img-o1a-closed);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  transform-origin: right center;
+  transform: translateX(190px) rotate(-2.4deg);
+  filter: drop-shadow(2px 4px 6px rgba(14, 10, 8, 0.56));
+}
+
+.o1a-stowed-stamp {
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #e5d8b8;
+  text-shadow: 0 1px 2px #140f0a;
+  line-height: 1.15;
+}
+
+.o1a-stowed-count {
+  font-size: 8px;
+  color: #cbb890;
+  white-space: nowrap;
+}
+
+.o1a-wallet-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.o1a-wallet-count {
+  font-size: 9px;
+  color: #4b3e2e;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.o1a-wallet-body {
+  position: fixed;
+  top: 64px;
+  right: 14px;
+  width: 308px;
+  height: 296px;
+  z-index: 28;
+  pointer-events: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: visible;
+  transition: right 0.18s ease;
+}
+
+.o1a-misc-compartment {
+  border-top: 1px solid rgba(68, 58, 44, 0.45);
+  padding-top: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.o1a-misc-hdr {
+  font-size: 9px;
+  font-weight: 800;
+  color: #4f4334;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.o1a-misc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.o1a-misc-chip {
+  padding: 3px 6px;
+  font-size: 9.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 2px;
+}
+
+.o1a-misc-chip.interactive {
+  cursor: pointer;
+}
+
+.o1a-misc-chip.interactive:hover {
+  border-color: #8c3b32;
+  color: #8c3b32;
+}
+
+.o1a-misc-chip.kind-currency {
+  background: #f9f2d8;
+  border-color: #7d5c16;
+  color: #4a3509;
+}
+
+.o1a-misc-chip.kind-personal {
+  background: #f4f1ea;
+  border-color: #5a4e3d;
+  color: #2b241c;
+}
+
+.o1a-misc-amt {
+  font-family: Consolas, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  color: #7c4d0a;
+}
+
+.o1a-wallet-body-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  border-bottom: 1px solid rgba(68, 58, 44, 0.4);
+  padding-bottom: 4px;
+}
+
+/* 自由散放纸堆画布（不限制拖动范围，允许拖出板外并在松手时回弹或吸附 Q 槽位） */
+.free-stack-canvas {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 140px;
+  overflow: visible;
+}
+
+.free-stack-slip {
+  position: absolute;
+  width: 236px;
+  min-height: 38px;
+  background: url('/assets/ui/memo_slip.png') no-repeat center / 100% 100%;
+  padding: 7px 10px 7px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: 'SimSun', 'NSimSun', serif;
+  font-size: 10px;
+  color: #241f18;
+  cursor: grab;
+  user-select: none;
+  box-shadow: 1px 2px 4px rgba(20, 16, 10, 0.42);
+}
+
+.free-stack-slip.snapping {
+  transition: box-shadow 0.1s ease;
+}
+
+.free-stack-slip:hover {
+  box-shadow: 2px 4px 6px rgba(20, 16, 10, 0.56);
+}
+
+.free-stack-slip.dragging {
+  cursor: grabbing;
+  transition: none;
+  box-shadow: 4px 8px 12px rgba(15, 10, 6, 0.65);
+}
+
+.o1a-wallet-toggle {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: none;
+  background-color: transparent;
+  background-image: var(--img-o1a-closed);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: #f2e8d4;
+  text-shadow: 0 1px 2px rgba(12, 8, 5, 0.9);
+  box-shadow: none;
+  filter: drop-shadow(0 5px 10px rgba(var(--ao-deep-rgb), 0.6))
+    drop-shadow(0 1px 2px rgba(var(--ao-contact-rgb), 0.66));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.o1a-wallet-toggle:hover,
+.o1a-wallet-toggle.open {
+  color: #fff4dd;
+  transform: translateY(-2px);
+  filter: brightness(1.06) drop-shadow(0 7px 14px rgba(var(--ao-deep-rgb), 0.68));
+}
+
+.o1a-wallet-count {
+  color: #4f3d28;
+  background: transparent;
+  padding: 0 3px;
+  border-radius: 0;
+  border: none;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.o1a-wallet-body {
+  width: 304px;
+  height: 288px;
+  padding: 14px 14px;
+  border: none;
+  background-color: transparent;
+  background-image: var(--img-o1a-open);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 14px 26px rgba(var(--ao-deep-rgb), 0.7));
+}
+
+.o1a-drop-hot {
+  outline: 2px dashed #8c2620;
+  outline-offset: 2px;
+}
+
+.o1a-wallet-body-hdr {
+  color: #2c2319;
+  background: #e8dfcc;
+  padding: 3px 6px;
+  border-bottom: 1px solid rgba(86, 70, 50, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: grab;
+  user-select: none;
+}
+
+.o1a-wallet-body-hdr:active {
+  cursor: grabbing;
+}
+
+.o1a-stow-btn {
+  flex-shrink: 0;
+}
+
+.o1a-misc-compartment {
+  background: #dfd5be;
+  padding: 5px 6px;
+  border-radius: 2px;
+  border-top: 1px solid rgba(86, 70, 50, 0.52);
+}
+
+/* O1 / O1A 自由堆叠收纳横签：原生 16:9 撕孔条（对标 memo_slip）与红带条（对标 wave_slip），单行标题防折行 */
+.free-stack-slip {
+  width: 232px;
+  border: none;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: var(--img-paper-strip-perf);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  min-height: 36px;
+  padding: 6px 8px 6px 22px;
+  font-size: 9.5px;
+  filter: drop-shadow(1px 3px 5px rgba(var(--ao-deep-rgb), 0.5))
+    drop-shadow(0 1px 1px rgba(var(--ao-contact-rgb), 0.52));
+}
+
+.free-stack-slip .stagger-slip-main {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.free-stack-slip .stagger-right-marks {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.free-stack-slip:hover {
+  box-shadow: none;
+  filter: drop-shadow(2px 5px 8px rgba(var(--ao-deep-rgb), 0.62));
+}
+
+.free-stack-slip.dragging {
+  box-shadow: none;
+  filter: drop-shadow(4px 10px 16px rgba(var(--ao-deep-rgb), 0.74));
+}
+
+/* 正式命令 / 重要公函 / 措施回执收纳态：用带磨损红带+锈迹渗色的原生横签 */
+.free-stack-slip.paper-style-order,
+.free-stack-slip.stack-measure,
+.free-stack-slip.paper-style-measure {
+  background-image: var(--img-paper-strip-stripe);
+  padding-left: 28px;
+}

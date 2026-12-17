@@ -1,0 +1,410 @@
+/* 纯模板手写板 (O1) 露角状态层（主壳与金属夹手柄定义已迁入 raw-ink-edges.css 以控体积） */
+.clipboard-textured-board.is-stowed .clipboard-clipped-sheet,
+.clipboard-textured-board.is-stowed .clipboard-cmd-bookmark {
+  pointer-events: none;
+}
+
+[data-window-id='O1'] .floating-win-body {
+  padding: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+[data-window-id='O2'].floating-window {
+  background: transparent !important;
+  color: #24201b !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+[data-window-id='O2'] .floating-win-header {
+  background: #1d1914 !important;
+  border: 1px solid #6b5b44 !important;
+  border-radius: 2px !important;
+  color: #e2ddd1 !important;
+  padding: 2px 6px !important;
+  margin-bottom: 2px;
+}
+
+[data-window-id='O2'] .floating-win-title {
+  color: #e2ddd1 !important;
+  font-size: 10px !important;
+}
+
+[data-window-id='O2'] .floating-win-body {
+  padding: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+.clipboard-textured-board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 622 / 909;
+  background: url('/assets/ui/clipboard_board.png') no-repeat center / 100% 100%;
+  padding: 72px 18px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+}
+
+.clipboard-textured-board.o1-drop-hot {
+  outline: 2px dashed #8c2620;
+  outline-offset: -3px;
+}
+
+/* 夹在金属夹头下的一整张底纸（零网页边框盒子） */
+.clipboard-clipped-sheet {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  width: 100%;
+  min-height: 344px;
+  background: url('/assets/ui/order_slip_bg.png') no-repeat center / 100% 100%;
+  padding: 14px 10px 24px 10px;
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+  user-select: none;
+}
+
+/* 纸张折角翻页控件 */
+.sheet-page-curl {
+  position: absolute;
+  bottom: 4px;
+  border: none;
+  background: linear-gradient(135deg, rgba(220, 212, 194, 0.92) 48%, rgba(130, 118, 98, 0.65) 52%, transparent 55%);
+  padding: 8px 10px 4px 10px;
+  cursor: pointer;
+  z-index: 8;
+}
+
+.sheet-page-curl.curl-next {
+  right: 4px;
+  background: linear-gradient(315deg, rgba(140, 126, 104, 0.35) 0%, rgba(235, 228, 212, 0.92) 48%, rgba(110, 96, 78, 0.4) 52%, transparent 56%);
+}
+
+.sheet-page-curl.curl-prev {
+  left: 4px;
+  background: linear-gradient(45deg, rgba(140, 126, 104, 0.35) 0%, rgba(235, 228, 212, 0.92) 48%, rgba(110, 96, 78, 0.4) 52%, transparent 56%);
+}
+
+.curl-label {
+  font-family: 'SimSun', 'Courier New', serif;
+  font-size: 10px;
+  font-weight: 800;
+  color: #574a3a;
+}
+
+.sheet-page-curl:hover .curl-label {
+  color: #8c3b32;
+}
+
+.free-paper-slip.dragging {
+  cursor: grabbing;
+  z-index: 10;
+  filter: drop-shadow(3px 7px 12px rgba(15, 11, 8, 0.56));
+}
+
+.basic-notepad-line.hovered {
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.basic-notepad-line.conflict {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+/* 顶部三栏抬头 */
+.slip-top-bar,
+.slip-title-block,
+.slip-meta-row,
+.slip-body,
+.slip-sign-block {
+  mix-blend-mode: multiply;
+}
+
+/* 居中双线标题 */
+.slip-title-block {
+  text-align: center;
+  padding: 4px 0 6px 0;
+  border-bottom: 3px double #38332c;
+  margin-bottom: 6px;
+}
+
+.slip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+  color: #231f1a;
+}
+
+/* ==========================================================================
+   1940s 苏军野战写实手写板 O1 · 全纸面活页夹 + 右侧纸耳 + 9 种空纸条特写层
+   ========================================================================== */
+.field-clipboard-v2 {
+  aspect-ratio: 3 / 4;
+  padding: 72px 18px 20px 18px;
+}
+
+.cmd-slip-title {
+  font-size: 10px;
+  color: #5c1f1a;
+  margin-bottom: 2px;
+}
+
+.cmd-slip-line {
+  font-size: 9.5px;
+  color: #2c2720;
+  white-space: nowrap;
+}
+
+/* 主纸张禁止滚动条且允许拖动小纸条完整离开板面 (overflow: visible) */
+.field-sheet-noscroll {
+  overflow: visible;
+  padding: 14px 10px 24px 10px;
+}
+
+.field-page-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: visible;
+  font-family: 'SimSun', 'NSimSun', 'Courier New', serif;
+  color: #26211a;
+  mix-blend-mode: multiply;
+}
+
+.field-page-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 2px double rgba(52, 44, 34, 0.55);
+}
+
+.field-page-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.field-page-meta {
+  font-size: 9.5px;
+  color: rgba(58, 49, 38, 0.78);
+  white-space: nowrap;
+}
+
+/* 第 1 页错落叠放空纸条（零滚动条） */
+.p1-stack-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.p1-section-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: rgba(64, 53, 40, 0.85);
+  border-bottom: 1px solid rgba(68, 58, 44, 0.32);
+  padding-bottom: 2px;
+}
+
+.p1-stagger-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 4px 2px 2px;
+}
+
+.stagger-slip-card.selected {
+  outline: 1.5px solid #8c3b32;
+}
+
+.stagger-slip-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.p1-footer-bar {
+  margin-top: auto;
+  padding-top: 4px;
+  border-top: 1px solid rgba(68, 58, 44, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.p1-shred-slot {
+  font-size: 9px;
+  color: #7c241d;
+  border: 1.2px solid rgba(124, 36, 29, 0.68);
+  background: rgba(124, 36, 29, 0.05);
+  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.p1-shred-slot.shred-hot {
+  border-style: solid;
+  border-color: #9f1c14;
+  background: rgba(176, 36, 26, 0.22);
+  color: #690e08;
+  font-weight: 800;
+  transform: scale(1.06);
+}
+
+/* 第 3/4 页复古褪色油墨检索表格 */
+.field-ink-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  color: #241f19;
+}
+
+.field-ink-table th,
+.field-ink-table td {
+  border: 1px solid rgba(64, 54, 42, 0.38);
+  padding: 5px 5px;
+  text-align: left;
+}
+
+.field-ink-table th {
+  background: rgba(88, 76, 58, 0.1);
+  font-weight: 800;
+}
+
+.field-ink-table.compact th,
+.field-ink-table.compact td {
+  padding: 4px 5px;
+}
+
+.field-ink-row-link {
+  cursor: pointer;
+}
+
+.field-ink-row-link:hover td {
+  background: rgba(140, 59, 50, 0.12);
+}
+
+.field-ruled-note {
+  margin-top: auto;
+  font-size: 9.5px;
+  line-height: 1.5;
+  color: rgba(58, 49, 38, 0.78);
+  border-top: 1px solid rgba(68, 58, 44, 0.32);
+  padding-top: 6px;
+}
+
+/* 第 5 页起：单兵档案卡 */
+.p5-profile-top {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.p5-photo-box {
+  width: 72px;
+  height: 88px;
+  flex-shrink: 0;
+  border: 1px solid rgba(56, 48, 38, 0.55);
+  background: rgba(68, 58, 44, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 9px;
+  color: rgba(56, 48, 38, 0.7);
+  text-align: center;
+}
+
+.p5-meta-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 10px;
+}
+
+.p5-stamp-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.4px solid rgba(140, 59, 50, 0.72);
+  color: #8c3b32;
+  padding: 2px 5px;
+  font-size: 9px;
+  width: fit-content;
+}
+
+.p5-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.p5-blank-rules {
+  min-height: 44px;
+  padding: 1px 4px;
+  font-size: 9.5px;
+  line-height: 18px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 17px,
+    rgba(68, 58, 44, 0.24) 17px,
+    rgba(68, 58, 44, 0.24) 18px
+  );
+}
+
+.p5-blank-rules.short {
+  min-height: 34px;
+}
+
+.p5-hand-entry {
+  font-family: var(--gtx-font-hand, 'LXGW WenKai', 'KaiTi', serif);
+  color: #1a2b49;
+  font-size: 10.5px;
+  line-height: 18px;
+}
+
+.p5-actions {
+  margin-top: auto;
+  padding-right: 42px;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* 第 9 页起：军械手册附页 */
+.p6-sketch-frame {
+  height: 96px;
+  border: 1px solid rgba(56, 48, 38, 0.55);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(68, 58, 44, 0.05) 0,
+    rgba(68, 58, 44, 0.05) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 10px;
+  color: rgba(56, 48, 38, 0.72);
+}

@@ -1,0 +1,22 @@
+{
+  "name": "golden_1943_hd_ink",
+  "mode": "hd_antialiased_ink",
+  "tracks": "ostketten_wide",
+  "livery": "dunkelgelb",
+  "logical_px_per_m": 24.0,
+  "texel_px_per_m": 96.0,
+  "vehicle_out_size": 1024,
+  "soldier_out_size": 256,
+  "weapon_out_size": [512, 128],
+  "weapon_world_span_m": [1.3333, 0.3333],
+  "silWidthCm": 3.0,
+  "creaseWidthCm": 1.8,
+  "silAlpha": 0.44,
+  "creaseAlpha": 0.40,
+  "creaseThresh": 0.42,
+  "quantLevels": 64,
+  "quantMix": 0.35,
+  "bright": 1.0,
+  "sat": 1.0,
+  "inkHex": "#24292e"
+}
